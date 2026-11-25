@@ -1,0 +1,3353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小蓝与小黄：颜色大冒险</title>
+  <!-- 加载 Tailwind CSS 用于响应式布局 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 全局儿童教育游戏视觉样式与字体设置 */
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=ZCOOL+KuaiLe&display=swap');
+
+    :root {
+      --bg-deep: #2a2154;
+      --bg-mid: #43357a;
+      --card-cream: #fffaf0;
+      --wood-light: #e5b887;
+      --wood-dark: #8c5228;
+      --gold-accent: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #5b489c 0%, #342866 55%, #1e1642 100%);
+      color: #3b2818;
+    }
+
+    .font-title {
+      font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-kaiti {
+      font-family: 'KaiTi', 'STKaiti', 'BiauKai', 'Noto Sans SC', serif;
+    }
+
+    /* 暂停状态：仅冻结背景与关卡主舞台的动画并禁止底层操作，确保暂停菜单正常显示与交互 */
+    body.game-paused #lab-background,
+    body.game-paused #lab-background *,
+    body.game-paused #app-root,
+    body.game-paused #app-root *,
+    body.game-paused #app-root *::before,
+    body.game-paused #app-root *::after {
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
+
+    body.game-paused #app-root {
+      pointer-events: none !important;
+    }
+
+    /* 3D 卡通立体按钮样式 */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 9999px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #ffbe3b 0%, #f97316 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(154, 52, 18, 0.6);
+      box-shadow: 0 6px 0 #c2410c, 0 10px 20px rgba(0, 0, 0, 0.35), inset 0 3px 6px rgba(255, 255, 255, 0.65);
+    }
+    .btn-orange:active:not(:disabled) {
+      box-shadow: 0 2px 0 #c2410c, 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(30, 58, 138, 0.6);
+      box-shadow: 0 6px 0 #1d4ed8, 0 10px 18px rgba(0, 0, 0, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.6);
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1d4ed8, 0 4px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(20, 83, 45, 0.6);
+      box-shadow: 0 6px 0 #15803d, 0 10px 18px rgba(0, 0, 0, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.6);
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 #15803d, 0 4px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+      color: #6b3e1b;
+      border-color: #fde68a;
+      box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(0, 0, 0, 0.25), inset 0 2px 4px #ffffff;
+    }
+    .btn-cream:active:not(:disabled) {
+      box-shadow: 0 2px 0 #d97706, 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(136, 19, 55, 0.6);
+      box-shadow: 0 5px 0 #be123c, 0 8px 16px rgba(0, 0, 0, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.55);
+    }
+
+    /* 木质匾额与实验室卡片质感 */
+    .wood-board {
+      background: linear-gradient(180deg, #b87338 0%, #8c4f21 100%);
+      border: 4px solid #fcd34d;
+      border-radius: 24px;
+      box-shadow: 0 8px 0 #5c3111, 0 14px 24px rgba(0, 0, 0, 0.4), inset 0 3px 6px rgba(255, 237, 213, 0.45);
+      color: #fffbeb;
+    }
+
+    .lab-panel {
+      background: linear-gradient(180deg, #fffdf9 0%, #fef6e7 100%);
+      border: 4px solid #f59e0b;
+      border-radius: 28px;
+      box-shadow: 0 10px 0 rgba(180, 83, 9, 0.35), 0 16px 32px rgba(17, 12, 46, 0.45);
+    }
+
+    /* 角色果冻呼吸、眨眼、挥手动画 */
+    @keyframes jellyBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      45% { transform: translateY(-10px) scale(0.97, 1.04); }
+      75% { transform: translateY(2px) scale(1.03, 0.96); }
+    }
+
+    @keyframes mascotWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-14deg); }
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.65; }
+      50% { transform: translateY(-18px) scale(1.08); opacity: 0.95; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-2deg); }
+      40% { transform: translateX(10px) rotate(2deg); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-15vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+    }
+
+    .anim-jelly {
+      animation: jellyBounce 2.8s ease-in-out infinite;
+    }
+    .anim-jelly-delay {
+      animation: jellyBounce 2.8s ease-in-out 0.7s infinite;
+    }
+    .anim-wave {
+      transform-origin: 80% 70%;
+      animation: mascotWave 2.2s ease-in-out infinite;
+    }
+    .anim-blink {
+      transform-origin: center;
+      animation: eyeBlink 4.2s infinite;
+    }
+    .anim-float {
+      animation: floatBubble 4.5s ease-in-out infinite;
+    }
+    .anim-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+    .anim-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 拖拽浮动元素 */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.12);
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    /* 隐藏滚动条但保留可用滚动 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden select-none">
+
+  <!-- ==================== 魔法颜色实验室背景层 ==================== -->
+  <div id="lab-background" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- 拱形魔法窗户与实验室光晕 -->
+    <svg class="w-full h-full object-cover" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="windowGlow" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.38" />
+          <stop offset="60%" stop-color="#6366f1" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="shelfWood" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#7c4a27" />
+          <stop offset="100%" stop-color="#4e2c14" />
+        </linearGradient>
+      </defs>
+
+      <!-- 实验室拱窗 -->
+      <path d="M180 720 V260 C180 130 340 130 340 260 V720 Z" fill="url(#windowGlow)" />
+      <path d="M540 720 V210 C540 75 740 75 740 210 V720 Z" fill="url(#windowGlow)" />
+      <path d="M940 720 V260 C940 130 1100 130 1100 260 V720 Z" fill="url(#windowGlow)" />
+
+      <!-- 左侧实验木架与魔法药水瓶 -->
+      <rect x="24" y="190" width="165" height="16" rx="8" fill="url(#shelfWood)" />
+      <rect x="24" y="380" width="165" height="16" rx="8" fill="url(#shelfWood)" />
+      <!-- 药水瓶装饰 -->
+      <g opacity="0.72">
+        <rect x="52" y="135" width="32" height="55" rx="12" fill="#f43f5e" />
+        <rect x="61" y="122" width="14" height="15" rx="3" fill="#fde68a" />
+        <circle cx="128" cy="162" r="26" fill="#38bdf8" />
+        <rect x="121" y="125" width="14" height="16" rx="3" fill="#fde68a" />
+        <polygon points="75,320 48,380 102,380" fill="#4ade80" />
+        <rect x="69" y="308" width="12" height="14" rx="2" fill="#fde68a" />
+        <rect x="122" y="330" width="34" height="50" rx="10" fill="#fbbf24" />
+      </g>
+
+      <!-- 右侧实验木架与魔法药水瓶 -->
+      <rect x="1091" y="190" width="165" height="16" rx="8" fill="url(#shelfWood)" />
+      <rect x="1091" y="380" width="165" height="16" rx="8" fill="url(#shelfWood)" />
+      <g opacity="0.72">
+        <circle cx="1142" cy="162" r="26" fill="#fb923c" />
+        <rect x="1135" y="125" width="14" height="16" rx="3" fill="#fde68a" />
+        <rect x="1192" y="132" width="34" height="58" rx="12" fill="#a855f7" />
+        <polygon points="1152,320 1125,380 1179,380" fill="#60a5fa" />
+        <circle cx="1214" cy="355" r="24" fill="#f43f5e" />
+      </g>
+
+      <!-- 实验室桌面底边 -->
+      <rect x="0" y="655" width="1280" height="65" fill="#472814" opacity="0.88" />
+      <rect x="0" y="650" width="1280" height="10" fill="#8c5228" />
+    </svg>
+
+    <!-- 漂浮的魔法彩色光点 -->
+    <div class="anim-float absolute top-16 left-1/4 w-4 h-4 rounded-full bg-amber-300/60 blur-[1px]"></div>
+    <div class="anim-float absolute top-28 right-1/4 w-5 h-5 rounded-full bg-sky-300/60 blur-[1px]" style="animation-delay:1.2s"></div>
+    <div class="anim-float absolute bottom-32 left-1/3 w-3 h-3 rounded-full bg-rose-300/60" style="animation-delay:2.1s"></div>
+    <div class="anim-float absolute top-1/2 right-1/3 w-4 h-4 rounded-full bg-emerald-300/60" style="animation-delay:0.8s"></div>
+  </div>
+
+  <!-- ==================== 主应用容器 ==================== -->
+  <main id="app-root" class="relative z-10 w-full h-full flex flex-col items-center justify-center overflow-hidden">
+
+    <!-- ==================== 页面 1：开始界面 ==================== -->
+    <section id="screen-landing" class="w-full h-full max-w-7xl mx-auto px-4 py-3 flex flex-col items-center justify-between">
+      <!-- 顶部徽标栏 -->
+      <div class="w-full flex items-center justify-between pt-1">
+        <div class="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-amber-200 text-sm sm:text-base font-bold">
+          小学华文互动学习实验室
+        </div>
+        <div id="landing-progress-pill" class="px-4 py-1.5 rounded-full bg-amber-400/20 backdrop-blur-sm border border-amber-300/40 text-amber-100 text-sm sm:text-base font-bold">
+          已完成关卡：0 / 5
+        </div>
+      </div>
+
+      <!-- 中央主视觉区：小蓝 + 标题徽章 + 小黄 -->
+      <div class="w-full flex-1 flex flex-col md:flex-row items-center justify-center gap-2 sm:gap-6 my-auto">
+        <!-- 左侧主角：小蓝 -->
+        <div class="flex flex-col items-center order-2 md:order-1">
+          <div id="landing-mascot-blue" class="w-32 h-32 sm:w-44 sm:h-44 lg:w-52 lg:h-52 anim-jelly"></div>
+          <span class="mt-1 px-4 py-1 rounded-full bg-sky-500/90 border-2 border-white text-white font-extrabold text-base sm:text-lg shadow-md">
+            小蓝科学家
+          </span>
+        </div>
+
+        <!-- 中央游戏名称与主按钮 -->
+        <div class="flex flex-col items-center text-center order-1 md:order-2 max-w-xl px-2">
+          <!-- 魔法烧杯装饰与游戏标题 -->
+          <div class="relative wood-board px-6 sm:px-10 py-4 sm:py-6 mb-4 transform -rotate-1">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 mb-1">
+              <!-- 魔法颜色烧杯图标 -->
+              <svg class="w-10 h-10 sm:w-12 sm:h-12 shrink-0" viewBox="0 0 64 64">
+                <path d="M24 8 H40 V20 L52 48 C54 53 50 58 44 58 H20 C14 58 10 53 12 48 L24 20 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="3"/>
+                <path d="M16 42 L22 30 H42 L48 42 C50 48 47 54 42 54 H22 C17 54 14 48 16 42 Z" fill="#a855f7"/>
+                <circle cx="28" cy="44" r="3" fill="#fde047"/>
+                <circle cx="37" cy="39" r="2.5" fill="#ffffff"/>
+                <rect x="21" y="5" width="22" height="5" rx="2.5" fill="#fbbf24"/>
+              </svg>
+              <h1 class="font-title text-3xl sm:text-5xl lg:text-6xl text-amber-200 drop-shadow-[0_4px_0_rgba(120,53,15,0.9)] leading-tight">
+                小蓝与小黄：<br class="sm:hidden" />颜色大冒险
+              </h1>
+            </div>
+            <div class="mt-2 inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-sm sm:text-lg shadow-inner">
+              认识颜色汉字 · 探索汉字奥秘！
+            </div>
+          </div>
+
+          <p class="text-white/95 text-sm sm:text-base lg:text-lg font-medium mb-4 sm:mb-6 bg-indigo-950/55 px-5 py-2 rounded-2xl border border-white/20">
+            和小蓝、小黄一起走进魔法颜色实验室，学会「红、橙、黄、绿、蓝」五个颜色汉字的字形、读音与笔顺！
+          </p>
+
+          <!-- 开始游戏主按钮 -->
+          <button id="btn-start-game" class="btn-3d btn-orange px-10 sm:px-14 py-3.5 sm:py-4 text-2xl sm:text-3xl mb-4">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span>开始游戏</span>
+          </button>
+
+          <!-- 辅助按钮：游戏说明 & 游戏设置 -->
+          <div class="flex items-center justify-center gap-3 sm:gap-5">
+            <button id="btn-open-instructions" class="btn-3d btn-cream px-5 sm:px-7 py-2.5 text-base sm:text-lg">
+              <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              <span>游戏说明</span>
+            </button>
+            <button id="btn-open-settings" class="btn-3d btn-cream px-5 sm:px-7 py-2.5 text-base sm:text-lg">
+              <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <span>游戏设置</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧主角：小黄 -->
+        <div class="flex flex-col items-center order-3">
+          <div id="landing-mascot-yellow" class="w-32 h-32 sm:w-44 sm:h-44 lg:w-52 lg:h-52 anim-jelly-delay"></div>
+          <span class="mt-1 px-4 py-1 rounded-full bg-amber-400 border-2 border-white text-amber-950 font-extrabold text-base sm:text-lg shadow-md">
+            小黄科学家
+          </span>
+        </div>
+      </div>
+
+      <!-- 底部目标汉字展示条 -->
+      <div class="pb-1 flex items-center gap-2 sm:gap-4 bg-white/15 backdrop-blur-md px-5 py-2 rounded-full border border-white/25">
+        <span class="text-amber-200 font-bold text-xs sm:text-sm">本课目标汉字：</span>
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-stone-800 font-black flex items-center justify-center text-lg shadow">红</span>
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-stone-800 font-black flex items-center justify-center text-lg shadow">橙</span>
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-stone-800 font-black flex items-center justify-center text-lg shadow">黄</span>
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-stone-800 font-black flex items-center justify-center text-lg shadow">绿</span>
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-stone-800 font-black flex items-center justify-center text-lg shadow">蓝</span>
+      </div>
+    </section>
+
+    <!-- ==================== 页面 2：主页面（五关自由选择） ==================== -->
+    <section id="screen-main" class="hidden w-full h-full max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col justify-between">
+      <!-- 顶部导航栏 -->
+      <header class="w-full flex items-center justify-between gap-2 pt-1">
+        <button id="btn-main-to-landing" class="btn-3d btn-cream px-4 py-2 text-sm sm:text-base">
+          <svg class="w-5 h-5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span>开始界面</span>
+        </button>
+
+        <div class="wood-board px-6 sm:px-12 py-2 text-center">
+          <h2 class="font-title text-2xl sm:text-3xl text-amber-200">主页面</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="main-progress-badge" class="px-4 py-2 rounded-full bg-amber-100 border-3 border-amber-400 text-amber-950 font-extrabold text-sm sm:text-base shadow-md flex items-center gap-1.5">
+            <span class="text-amber-500 text-lg">★</span>
+            <span>学习进度：<strong id="main-completed-count">0</strong> / 5</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 小蓝与小黄引导提示条 -->
+      <div class="w-full flex items-center justify-center gap-3 my-1">
+        <div id="main-mascot-blue" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0"></div>
+        <div class="bg-white/95 border-2 border-amber-400 rounded-2xl px-4 py-2 shadow-md text-stone-800 text-xs sm:text-base font-bold text-center">
+          欢迎来到颜色实验室！你可以<span class="text-orange-600">自由选择任意一关</span>开始学习，没有顺序限制哦！
+        </div>
+        <div id="main-mascot-yellow" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0"></div>
+      </div>
+
+      <!-- 五张大型关卡卡片（横屏5列自适应网格） -->
+      <div id="level-cards-container" class="w-full flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 my-1 overflow-y-auto no-scrollbar py-1">
+        <!-- 由 JavaScript 动态渲染五张关卡卡片 -->
+      </div>
+
+      <!-- 底部操作与大庆祝入口 -->
+      <footer class="w-full flex flex-wrap items-center justify-between gap-2 pb-1">
+        <div class="flex items-center gap-2">
+          <button id="btn-main-instructions" class="btn-3d btn-cream px-4 py-1.5 text-xs sm:text-sm">游戏说明</button>
+          <button id="btn-main-settings" class="btn-3d btn-cream px-4 py-1.5 text-xs sm:text-sm">游戏设置</button>
+        </div>
+        <button id="btn-grand-celebration" class="hidden btn-3d btn-orange px-6 py-2 text-sm sm:text-base">
+          <span>🏆 查看最终庆祝奖杯</span>
+        </button>
+        <div class="text-amber-100/90 text-xs sm:text-sm font-medium">
+          学习进度已自动保存在本设备中
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 页面 3：关卡舞台容器 ==================== -->
+    <section id="screen-level" class="hidden w-full h-full max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col justify-between">
+      <!-- 关卡通用顶部栏（关卡名称 + 进度指示 + 强制右上角暂停按钮） -->
+      <header class="w-full flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="level-header-badge" class="wood-board px-4 sm:px-6 py-1.5 sm:py-2 flex items-center gap-2">
+            <span id="level-header-title" class="font-title text-lg sm:text-2xl text-amber-200">第一关：汉字回家</span>
+          </div>
+          <div id="level-step-pill" class="px-3.5 py-1.5 rounded-full bg-white/95 border-2 border-amber-400 text-amber-950 font-extrabold text-xs sm:text-sm shadow">
+            进度：0 / 5
+          </div>
+        </div>
+
+        <!-- 强制右上角暂停按钮 -->
+        <button id="btn-global-pause" aria-label="暂停" class="btn-3d btn-rose px-4 sm:px-6 py-2 text-sm sm:text-lg shrink-0">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1.5"/>
+            <rect x="14" y="4" width="4" height="16" rx="1.5"/>
+          </svg>
+          <span>暂停</span>
+        </button>
+      </header>
+
+      <!-- 关卡动态内容工作区 -->
+      <div id="level-workspace" class="w-full flex-1 flex flex-col items-center justify-center my-1.5 overflow-hidden">
+        <!-- 关卡 1 至 5 的具体交互界面渲染在此 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 覆盖弹窗 1：全局暂停菜单 ==================== -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-[10000] bg-indigo-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="pause-menu-view" class="lab-panel w-full max-w-md p-6 sm:p-8 text-center anim-pop">
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <div id="pause-mascot-blue" class="w-16 h-16 sm:w-20 sm:h-20"></div>
+        <div class="w-16 h-16 rounded-full bg-rose-100 border-4 border-rose-400 flex items-center justify-center text-rose-600 shadow-md shrink-0">
+          <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1.5"/>
+            <rect x="14" y="4" width="4" height="16" rx="1.5"/>
+          </svg>
+        </div>
+        <div id="pause-mascot-yellow" class="w-16 h-16 sm:w-20 sm:h-20"></div>
+      </div>
+      <h3 class="font-title text-3xl sm:text-4xl text-amber-900 mb-2">游戏暂停</h3>
+      <p class="text-stone-600 font-bold text-sm sm:text-base mb-6">
+        当前题目与学习进度已安全保留，你可以继续游戏或返回主页面！
+      </p>
+      <div class="flex flex-col gap-4">
+        <button id="btn-pause-resume" type="button" class="btn-3d btn-green w-full py-3.5 text-xl">
+          <span>▶ 继续游戏</span>
+        </button>
+        <button id="btn-pause-home" type="button" class="btn-3d btn-cream w-full py-3.5 text-xl">
+          <span>🏠 返回主页面</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 覆盖弹窗 2：游戏说明 ==================== -->
+  <div id="modal-instructions" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-panel w-full max-w-2xl max-h-[88vh] flex flex-col p-5 sm:p-7 anim-pop">
+      <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3 mb-4">
+        <h3 class="font-title text-2xl sm:text-3xl text-amber-900">游戏说明</h3>
+        <button id="btn-close-instructions" class="btn-3d btn-rose px-4 py-1.5 text-sm sm:text-base">关闭</button>
+      </div>
+      <div class="overflow-y-auto space-y-3 pr-1 text-stone-800 text-sm sm:text-base">
+        <div class="p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-start gap-3">
+          <span class="px-2.5 py-1 rounded-xl bg-orange-500 text-white font-black shrink-0">第一关</span>
+          <div>
+            <div class="font-extrabold text-orange-900">汉字回家</div>
+            <p class="text-stone-700">把红色苹果、橙色橘子、黄色香蕉、绿色树叶和蓝色气球，拖进或点击送入对应汉字（红、橙、黄、绿、蓝）的小屋中。小屋没有颜色提示，要认真看汉字哦！</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-lime-50 border-2 border-lime-200 flex items-start gap-3">
+          <span class="px-2.5 py-1 rounded-xl bg-lime-600 text-white font-black shrink-0">第二关</span>
+          <div>
+            <div class="font-extrabold text-lime-900">汉字结构师</div>
+            <p class="text-stone-700">观察汉字的间架结构，把它拖入或放入「左右结构」「上下结构」或「上中下结构」框中。答对后会展示汉字的部件拆解动画！</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 flex items-start gap-3">
+          <span class="px-2.5 py-1 rounded-xl bg-sky-600 text-white font-black shrink-0">第三关</span>
+          <div>
+            <div class="font-extrabold text-sky-900">听音找字</div>
+            <p class="text-stone-700">点击中央大喇叭听标准普通话读音，从五个汉字卡片中找出正确的汉字，可以反复听读音。</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-start gap-3">
+          <span class="px-2.5 py-1 rounded-xl bg-rose-600 text-white font-black shrink-0">第四关</span>
+          <div>
+            <div class="font-extrabold text-rose-900">小小朗读家</div>
+            <p class="text-stone-700">点击麦克风按钮，大声朗读屏幕上的完整颜色词语（红色、橙色、黄色、绿色、蓝色）。如果暂时读不出来，也可以重新朗读或点击「跳过」继续练习。</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-yellow-50 border-2 border-yellow-300 flex items-start gap-3">
+          <span class="px-2.5 py-1 rounded-xl bg-amber-600 text-white font-black shrink-0">第五关</span>
+          <div>
+            <div class="font-extrabold text-amber-900">汉字书法师</div>
+            <p class="text-stone-700">第一阶段在田字格里跟着笔顺一笔一笔描红；第二阶段隐藏引导线，自己独立写出完整的颜色汉字！</p>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t-2 border-amber-200 flex justify-center">
+        <button id="btn-ok-instructions" class="btn-3d btn-orange px-8 py-2.5 text-lg">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 覆盖弹窗 3：游戏设置 ==================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-panel w-full max-w-md p-6 sm:p-7 anim-pop">
+      <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3 mb-5">
+        <h3 class="font-title text-2xl sm:text-3xl text-amber-900">游戏设置</h3>
+        <button id="btn-close-settings" class="btn-3d btn-rose px-4 py-1.5 text-sm sm:text-base">关闭</button>
+      </div>
+
+      <div class="space-y-5 text-stone-800">
+        <!-- 背景音乐音量 -->
+        <div>
+          <div class="flex justify-between font-extrabold mb-1.5">
+            <span>背景音乐音量</span>
+            <span id="label-bgm-vol" class="text-orange-600">40%</span>
+          </div>
+          <input id="slider-bgm-vol" type="range" min="0" max="100" value="40" class="w-full h-3 bg-amber-200 rounded-lg appearance-none cursor-pointer accent-orange-500" />
+        </div>
+
+        <!-- 语音与音效音量 -->
+        <div>
+          <div class="flex justify-between font-extrabold mb-1.5">
+            <span>语音与音效音量</span>
+            <span id="label-sfx-vol" class="text-orange-600">80%</span>
+          </div>
+          <input id="slider-sfx-vol" type="range" min="0" max="100" value="80" class="w-full h-3 bg-amber-200 rounded-lg appearance-none cursor-pointer accent-orange-500" />
+        </div>
+
+        <!-- 语音提示开关 -->
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border-2 border-amber-200">
+          <span class="font-extrabold">普通话汉字朗读提示</span>
+          <button id="btn-toggle-voice" class="btn-3d btn-green px-4 py-1.5 text-sm">已开启</button>
+        </div>
+
+        <!-- 重置学习进度（安全两步确认，不使用原生弹窗） -->
+        <div class="pt-2 border-t-2 border-amber-200">
+          <div id="reset-progress-step1" class="flex items-center justify-between">
+            <span class="text-sm font-bold text-stone-600">清除所有关卡记录</span>
+            <button id="btn-ask-reset" class="btn-3d btn-cream px-4 py-1.5 text-sm text-rose-700">重置学习进度</button>
+          </div>
+          <div id="reset-progress-step2" class="hidden p-3 rounded-2xl bg-rose-50 border-2 border-rose-300 text-center">
+            <p class="text-sm font-extrabold text-rose-800 mb-2">确定要清除全部五关的学习进度和奖章吗？</p>
+            <div class="flex justify-center gap-3">
+              <button id="btn-confirm-reset" class="btn-3d btn-rose px-4 py-1.5 text-sm">确定清除</button>
+              <button id="btn-cancel-reset" class="btn-3d btn-cream px-4 py-1.5 text-sm">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 覆盖弹窗 4：单关完成与奖章奖励 ==================== -->
+  <div id="modal-level-complete" class="hidden fixed inset-0 z-50 bg-indigo-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="lab-panel w-full max-w-lg p-6 sm:p-8 text-center anim-pop relative overflow-hidden">
+      <div class="flex items-center justify-center gap-3 mb-2">
+        <div id="complete-mascot-blue" class="w-20 h-20"></div>
+        <!-- 闪亮奖章图标 -->
+        <div class="w-24 h-24 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-4 border-white shadow-xl flex flex-col items-center justify-center text-white">
+          <span class="text-4xl leading-none">🏅</span>
+          <span class="text-xs font-black mt-1">已完成</span>
+        </div>
+        <div id="complete-mascot-yellow" class="w-20 h-20"></div>
+      </div>
+
+      <h3 id="complete-level-title" class="font-title text-2xl sm:text-3xl text-amber-900 mb-1">
+        第一关：汉字回家
+      </h3>
+      <p class="text-emerald-700 font-extrabold text-base sm:text-lg mb-3">
+        恭喜你完成本关学习任务！
+      </p>
+
+      <div class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-3.5 mb-5">
+        <div class="text-xs font-bold text-amber-700 mb-1">获得荣誉奖章</div>
+        <div id="complete-badge-name" class="font-title text-2xl text-orange-600">「汉字小帮手」</div>
+        <p id="complete-summary-text" class="text-stone-600 text-xs sm:text-sm font-bold mt-1">
+          成功配对 5 个颜色汉字！
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-complete-next" class="btn-3d btn-orange w-full sm:w-auto px-6 py-3 text-base sm:text-lg">
+          <span>下一关 ➔</span>
+        </button>
+        <button id="btn-complete-retry" class="btn-3d btn-blue w-full sm:w-auto px-5 py-3 text-base sm:text-lg">
+          <span>重新挑战</span>
+        </button>
+        <button id="btn-complete-home" class="btn-3d btn-cream w-full sm:w-auto px-5 py-3 text-base sm:text-lg">
+          <span>返回主页面</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 覆盖弹窗 5：五关全部通关最终庆祝画面 ==================== -->
+  <div id="modal-grand-finale" class="hidden fixed inset-0 z-50 bg-indigo-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-hidden">
+    <!-- 彩带容器 -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <div class="lab-panel w-full max-w-2xl p-6 sm:p-8 text-center anim-pop relative z-10">
+      <div class="text-5xl sm:text-6xl mb-2 animate-bounce">🏆</div>
+      <h2 class="font-title text-3xl sm:text-4xl text-orange-600 mb-2">
+        太棒了！你完成了颜色大冒险！
+      </h2>
+      <p class="text-stone-700 font-extrabold text-sm sm:text-base mb-4">
+        你已经掌握了「红、橙、黄、绿、蓝」五个颜色汉字的字形、结构、读音与笔顺！
+      </p>
+
+      <div class="flex items-center justify-center gap-6 mb-4">
+        <div id="finale-mascot-blue" class="w-24 h-24 sm:w-28 sm:h-28 anim-jelly"></div>
+        <div class="grid grid-cols-1 gap-1.5 text-left bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-xs sm:text-sm font-extrabold text-amber-900">
+          <div>🏅 第一关：汉字小帮手</div>
+          <div>🏅 第二关：结构小专家</div>
+          <div>🏅 第三关：听音小能手</div>
+          <div>🏅 第四关：朗读小明星</div>
+          <div>🏅 第五关：书法小达人</div>
+        </div>
+        <div id="finale-mascot-yellow" class="w-24 h-24 sm:w-28 sm:h-28 anim-jelly-delay"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button id="btn-finale-home" class="btn-3d btn-orange px-8 py-3 text-lg">
+          <span>返回主页面</span>
+        </button>
+        <button id="btn-finale-close" class="btn-3d btn-cream px-6 py-3 text-lg">
+          <span>关闭庆祝画面</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 核心游戏脚本模块 ==================== -->
+  <script>
+    /**
+     * 模块一：教学数据中心 (GAME_DATA)
+     * 包含五个目标颜色汉字的完整教学属性：字形、拼音、物品、间架结构、部件解释及真实规范笔顺
+     */
+    const GAME_DATA = {
+      characters: [
+        {
+          id: 'hong',
+          char: '红',
+          pinyin: 'hóng',
+          word: '红色',
+          wordPinyin: 'hóng sè',
+          colorHex: '#ef4444',
+          itemName: '红色苹果',
+          structure: '左右结构',
+          structureType: 'left-right',
+          parts: ['纟', '工'],
+          structureExplain: '“红”是左右结构，因为它由左边的“纟”和右边的“工”两个部分组成。',
+          strokeCount: 6,
+          // 1000x1000 田字格规范笔顺坐标路径（楷体比例）
+          strokes: [
+            { name: '撇折', points: [[340, 200], [230, 385], [375, 375]] },
+            { name: '撇折', points: [[375, 325], [220, 560], [385, 540]] },
+            { name: '提',   points: [[195, 735], [405, 655]] },
+            { name: '横',   points: [[470, 320], [820, 320]] },
+            { name: '竖',   points: [[645, 320], [645, 750]] },
+            { name: '横',   points: [[430, 755], [865, 755]] }
+          ]
+        },
+        {
+          id: 'cheng',
+          char: '橙',
+          pinyin: 'chéng',
+          word: '橙色',
+          wordPinyin: 'chéng sè',
+          colorHex: '#f97316',
+          itemName: '橙色橘子',
+          structure: '左右结构',
+          structureType: 'left-right',
+          parts: ['木', '登'],
+          structureExplain: '“橙”是左右结构，因为它由左边的“木”和右边的“登”两个部分组成。',
+          strokeCount: 16,
+          strokes: [
+            // 左边“木”（4画）
+            { name: '横',   points: [[140, 360], [370, 360]] },
+            { name: '竖',   points: [[265, 165], [265, 855]] },
+            { name: '撇',   points: [[265, 370], [135, 655]] },
+            { name: '点',   points: [[275, 445], [365, 535]] },
+            // 右边“登”上部“癶”（5画）
+            { name: '横撇', points: [[445, 220], [585, 220], [415, 455]] },
+            { name: '点',   points: [[445, 300], [505, 355]] },
+            { name: '撇',   points: [[755, 185], [665, 275]] },
+            { name: '撇',   points: [[825, 245], [735, 330]] },
+            { name: '捺',   points: [[595, 235], [885, 455]] },
+            // 右边“登”下部“豆”（7画）
+            { name: '横',   points: [[515, 445], [755, 445]] },
+            { name: '竖',   points: [[495, 535], [515, 675]] },
+            { name: '横折', points: [[500, 535], [775, 535], [755, 665]] },
+            { name: '横',   points: [[520, 665], [755, 665]] },
+            { name: '点',   points: [[535, 705], [580, 795]] },
+            { name: '撇',   points: [[735, 695], [685, 800]] },
+            { name: '横',   points: [[420, 825], [875, 825]] }
+          ]
+        },
+        {
+          id: 'huang',
+          char: '黄',
+          pinyin: 'huáng',
+          word: '黄色',
+          wordPinyin: 'huáng sè',
+          colorHex: '#eab308',
+          itemName: '黄色香蕉',
+          structure: '上中下结构',
+          structureType: 'top-mid-bottom',
+          parts: null, // 不拆散笔画，采用准确字形上中下分区高亮
+          structureExplain: '“黄”是上中下结构，由上、中、下三个部分叠在一起组成。',
+          strokeCount: 11,
+          strokes: [
+            // 上部“廿”（3画）
+            { name: '横',   points: [[250, 230], [750, 230]] },
+            { name: '竖',   points: [[385, 130], [385, 355]] },
+            { name: '竖',   points: [[615, 130], [615, 355]] },
+            // 中部横与“由”（6画）
+            { name: '横',   points: [[165, 365], [835, 365]] },
+            { name: '竖',   points: [[275, 465], [305, 705]] },
+            { name: '横折', points: [[280, 465], [725, 465], [695, 700]] },
+            { name: '横',   points: [[300, 580], [705, 580]] },
+            { name: '竖',   points: [[500, 365], [500, 695]] },
+            { name: '横',   points: [[310, 695], [695, 695]] },
+            // 下部“八”（2画）
+            { name: '撇',   points: [[415, 750], [235, 885]] },
+            { name: '点',   points: [[595, 755], [775, 885]] }
+          ]
+        },
+        {
+          id: 'lv',
+          char: '绿',
+          pinyin: 'lǜ',
+          word: '绿色',
+          wordPinyin: 'lǜ sè',
+          colorHex: '#22c55e',
+          itemName: '绿色树叶',
+          structure: '左右结构',
+          structureType: 'left-right',
+          parts: ['纟', '录'],
+          structureExplain: '“绿”是左右结构，因为它由左边的“纟”和右边的“录”两个部分组成。',
+          strokeCount: 11,
+          strokes: [
+            // 左边“纟”（3画）
+            { name: '撇折', points: [[315, 185], [205, 375], [345, 365]] },
+            { name: '撇折', points: [[350, 315], [195, 555], [355, 535]] },
+            { name: '提',   points: [[175, 735], [375, 650]] },
+            // 右边“录”上部“彐”（3画）
+            { name: '横折', points: [[455, 205], [755, 205], [735, 435]] },
+            { name: '横',   points: [[465, 320], [740, 320]] },
+            { name: '横',   points: [[410, 440], [845, 440]] },
+            // 右边“录”下部“氺”（5画）
+            { name: '竖钩', points: [[625, 440], [625, 855], [555, 785]] },
+            { name: '点',   points: [[445, 535], [515, 610]] },
+            { name: '提',   points: [[415, 765], [545, 665]] },
+            { name: '撇',   points: [[805, 520], [695, 625]] },
+            { name: '点',   points: [[680, 645], [855, 815]] }
+          ]
+        },
+        {
+          id: 'lan',
+          char: '蓝',
+          pinyin: 'lán',
+          word: '蓝色',
+          wordPinyin: 'lán sè',
+          colorHex: '#3b82f6',
+          itemName: '蓝色气球',
+          structure: '上下结构',
+          structureType: 'top-bottom',
+          parts: null, // 采用准确字形上下分区高亮
+          structureExplain: '“蓝”是上下结构，由上方的草字头和下方的部分上下组成。',
+          strokeCount: 13,
+          strokes: [
+            // 上部“艹”（3画）
+            { name: '横',   points: [[205, 225], [795, 225]] },
+            { name: '竖',   points: [[365, 130], [365, 310]] },
+            { name: '竖',   points: [[635, 130], [635, 310]] },
+            // 中部“监”上部分（5画）
+            { name: '竖',   points: [[295, 365], [295, 585]] },
+            { name: '竖',   points: [[435, 345], [435, 595]] },
+            { name: '撇',   points: [[595, 330], [515, 475]] },
+            { name: '横',   points: [[570, 415], [805, 415]] },
+            { name: '点',   points: [[585, 495], [745, 585]] },
+            // 下部“皿”（5画）
+            { name: '竖',   points: [[275, 655], [275, 855]] },
+            { name: '横折', points: [[280, 655], [735, 655], [735, 855]] },
+            { name: '竖',   points: [[425, 660], [425, 855]] },
+            { name: '竖',   points: [[575, 660], [575, 855]] },
+            { name: '横',   points: [[175, 860], [835, 860]] }
+          ]
+        }
+      ],
+      levels: [
+        {
+          id: 1,
+          title: '第一关：汉字回家',
+          shortTitle: '汉字回家',
+          levelLabel: '第一关',
+          goal: '把颜色物品送进对应的汉字小屋',
+          badge: '汉字小帮手',
+          headerBg: 'from-amber-400 to-orange-500',
+          borderHex: '#f97316'
+        },
+        {
+          id: 2,
+          title: '第二关：汉字结构师',
+          shortTitle: '汉字结构师',
+          levelLabel: '第二关',
+          goal: '认识汉字的左右、上下和上中下结构',
+          badge: '结构小专家',
+          headerBg: 'from-lime-500 to-green-600',
+          borderHex: '#65a30d'
+        },
+        {
+          id: 3,
+          title: '第三关：听音找字',
+          shortTitle: '听音找字',
+          levelLabel: '第三关',
+          goal: '仔细听普通话读音，选出正确汉字',
+          badge: '听音小能手',
+          headerBg: 'from-sky-400 to-blue-600',
+          borderHex: '#0284c7'
+        },
+        {
+          id: 4,
+          title: '第四关：小小朗读家',
+          shortTitle: '小小朗读家',
+          levelLabel: '第四关',
+          goal: '对着麦克风大声朗读五个颜色汉字',
+          badge: '朗读小明星',
+          headerBg: 'from-rose-400 to-pink-600',
+          borderHex: '#e11d48'
+        },
+        {
+          id: 5,
+          title: '第五关：汉字书法师',
+          shortTitle: '汉字书法师',
+          levelLabel: '第五关',
+          goal: '跟着正确笔顺描红并独立写出汉字',
+          badge: '书法小达人',
+          headerBg: 'from-amber-600 to-yellow-700',
+          borderHex: '#b45309'
+        }
+      ]
+    };
+
+    /**
+     * 模块二：学习进度与设置持久化管理 (ProgressManager)
+     * 使用浏览器本地存储保存学习进度，无需账号注册，无个人隐私收集
+     */
+    const ProgressManager = (() => {
+      const STORAGE_KEY = 'xiaolan_xiaohuang_adventure_progress_v1';
+
+      const defaultState = () => ({
+        levels: {
+          1: { status: 'not_started', matchedCount: 0, correctCount: 0 },
+          2: { status: 'not_started', completedCount: 0, correctCount: 0 },
+          3: { status: 'not_started', completedCount: 0, correctCount: 0 },
+          4: { status: 'not_started', correctCount: 0, retryCount: 0, skipCount: 0 },
+          5: { status: 'not_started', tracedChars: [], writtenChars: [] }
+        },
+        settings: {
+          bgmVolume: 40,
+          sfxVolume: 80,
+          voiceEnabled: true
+        },
+        finaleShown: false
+      });
+
+      let state = load();
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            levels: {
+              1: { ...base.levels[1], ...(parsed.levels && parsed.levels[1]) },
+              2: { ...base.levels[2], ...(parsed.levels && parsed.levels[2]) },
+              3: { ...base.levels[3], ...(parsed.levels && parsed.levels[3]) },
+              4: { ...base.levels[4], ...(parsed.levels && parsed.levels[4]) },
+              5: { ...base.levels[5], ...(parsed.levels && parsed.levels[5]) }
+            },
+            settings: { ...base.settings, ...(parsed.settings || {}) },
+            finaleShown: Boolean(parsed.finaleShown)
+          };
+        } catch (err) {
+          return defaultState();
+        }
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // 忽略存储配额异常，保证游戏运行
+        }
+      }
+
+      function getState() {
+        return state;
+      }
+
+      function updateLevel(levelId, patch) {
+        state.levels[levelId] = { ...state.levels[levelId], ...patch };
+        save();
+      }
+
+      function updateSettings(patch) {
+        state.settings = { ...state.settings, ...patch };
+        save();
+      }
+
+      function getCompletedCount() {
+        return [1, 2, 3, 4, 5].filter(id => state.levels[id].status === 'completed').length;
+      }
+
+      function resetAll() {
+        const keepSettings = { ...state.settings };
+        state = defaultState();
+        state.settings = keepSettings;
+        save();
+      }
+
+      return { getState, updateLevel, updateSettings, getCompletedCount, resetAll, save };
+    })();
+
+    /**
+     * 模块三：音效与普通话语音合成引擎 (AudioManager)
+     * 100% 自包含 Web Audio API 音效 + 浏览器标准普通话朗读，全面响应暂停状态
+     */
+    const AudioManager = (() => {
+      let ctx = null;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let isPaused = false;
+      let inGameBgmActive = false;
+
+      // 柔和的儿童八音盒旋律音符 (Hz)
+      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function getSfxGain() {
+        const vol = ProgressManager.getState().settings.sfxVolume / 100;
+        return Math.max(0, Math.min(1, vol));
+      }
+
+      function getBgmGain() {
+        const vol = ProgressManager.getState().settings.bgmVolume / 100;
+        return Math.max(0, Math.min(1, vol)) * 0.14;
+      }
+
+      function playTone(freq, duration = 0.22, type = 'sine', gainScale = 0.25, delay = 0) {
+        if (isPaused) return;
+        const master = getSfxGain();
+        if (master <= 0.01) return;
+        ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(master * gainScale, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playClick() {
+        playTone(620, 0.09, 'triangle', 0.22, 0);
+      }
+
+      function playSuccess() {
+        playTone(523.25, 0.16, 'triangle', 0.28, 0);
+        playTone(659.25, 0.16, 'triangle', 0.28, 0.1);
+        playTone(783.99, 0.28, 'triangle', 0.32, 0.2);
+      }
+
+      function playError() {
+        playTone(310, 0.16, 'sine', 0.24, 0);
+        playTone(255, 0.24, 'sine', 0.24, 0.12);
+      }
+
+      function playBrush() {
+        playTone(440, 0.07, 'sine', 0.12, 0);
+      }
+
+      function playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, idx === notes.length - 1 ? 0.45 : 0.16, 'triangle', 0.3, idx * 0.11);
+        });
+      }
+
+      function startBgm() {
+        inGameBgmActive = true;
+        if (bgmTimer) clearInterval(bgmTimer);
+        bgmTimer = setInterval(() => {
+          if (isPaused || !inGameBgmActive) return;
+          const g = getBgmGain();
+          if (g <= 0.002) return;
+          ensureContext();
+          if (!ctx) return;
+
+          const freq = melody[bgmStep % melody.length];
+          bgmStep++;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(g, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        }, 620);
+      }
+
+      /**
+       * 标准普通话语音朗读
+       * @param {string} text 要朗读的简体中文内容
+       * @param {boolean} forceSpeak 是否忽略全局提示开关强制朗读（如第三关听力题）
+       * @param {Function} onEnd 朗读结束回调
+       */
+      function speakMandarin(text, forceSpeak = false, onEnd = null) {
+        if (isPaused) return;
+        const settings = ProgressManager.getState().settings;
+        if (!forceSpeak && !settings.voiceEnabled) {
+          if (onEnd) onEnd();
+          return;
+        }
+        if (!('speechSynthesis' in window)) {
+          if (onEnd) onEnd();
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = 0.85;
+          utter.pitch = 1.08;
+          utter.volume = Math.max(0.1, settings.sfxVolume / 100);
+
+          const voices = window.speechSynthesis.getVoices();
+          const zhVoice =
+            voices.find(v => v.lang === 'zh-CN' && !v.name.includes('Cantonese')) ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+          if (zhVoice) utter.voice = zhVoice;
+
+          if (onEnd) {
+            utter.onend = () => { if (!isPaused) onEnd(); };
+            utter.onerror = () => { if (!isPaused) onEnd(); };
+          }
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          if (onEnd) onEnd();
+        }
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function setPaused(paused) {
+        if (paused) {
+          stopSpeech();
+          playTone(392, 0.12, 'sine', 0.18, 0);
+          isPaused = true;
+        } else {
+          isPaused = false;
+          ensureContext();
+        }
+      }
+
+      // 预热语音列表
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      return {
+        playTone,
+        playClick,
+        playSuccess,
+        playError,
+        playBrush,
+        playFanfare,
+        startBgm,
+        speakMandarin,
+        stopSpeech,
+        setPaused
+      };
+    })();
+
+    /**
+     * 模块四：卡通角色与图形资源工厂 (ArtFactory)
+     * 统一生成主角「小蓝」和「小黄」及第一关彩色物品的精美矢量图
+     */
+    const ArtFactory = {
+      /**
+       * 生成可爱3D果冻科学家角色 SVG
+       * @param {'blue'|'yellow'} who 角色类型
+       * @param {'happy'|'wink'|'sleep'} mood 表情状态
+       */
+      getMascotSVG(who = 'blue', mood = 'happy') {
+        const isBlue = who === 'blue';
+        const bodyLight = isBlue ? '#60a5fa' : '#fef08a';
+        const bodyMain  = isBlue ? '#2563eb' : '#facc15';
+        const bodyDark  = isBlue ? '#1d4ed8' : '#eab308';
+        const cheekColor = isBlue ? '#f472b6' : '#fb7185';
+        const gradId = `jelly_${who}_${Math.random().toString(36).slice(2, 7)}`;
+
+        const eyesMarkup = mood === 'sleep'
+          ? `
+            <path d="M58 106 Q68 114 78 106" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M102 106 Q112 114 122 106" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <text x="134" y="84" fill="#e0f2fe" font-size="16" font-weight="900">呼...</text>
+          `
+          : mood === 'wink'
+          ? `
+            <g class="anim-blink">
+              <circle cx="68" cy="102" r="11" fill="#1e293b"/>
+              <circle cx="71" cy="98" r="4" fill="#ffffff"/>
+            </g>
+            <path d="M102 104 Q112 93 122 104" stroke="#1e293b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          `
+          : `
+            <g class="anim-blink">
+              <circle cx="68" cy="102" r="11" fill="#1e293b"/>
+              <circle cx="71" cy="98" r="4" fill="#ffffff"/>
+              <circle cx="112" cy="102" r="11" fill="#1e293b"/>
+              <circle cx="115" cy="98" r="4" fill="#ffffff"/>
+            </g>
+          `;
+
+        return `
+          <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_10px_12px_rgba(0,0,0,0.28)]">
+            <defs>
+              <radialGradient id="${gradId}" cx="38%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="${bodyLight}"/>
+                <stop offset="65%" stop-color="${bodyMain}"/>
+                <stop offset="100%" stop-color="${bodyDark}"/>
+              </radialGradient>
+            </defs>
+            <!-- 小脚丫 -->
+            <ellipse cx="66" cy="158" rx="18" ry="10" fill="${bodyDark}"/>
+            <ellipse cx="114" cy="158" rx="18" ry="10" fill="${bodyDark}"/>
+            <!-- 左手（挥手动画） -->
+            <ellipse cx="28" cy="112" rx="16" ry="11" fill="${bodyMain}" class="anim-wave"/>
+            <!-- 右手 -->
+            <ellipse cx="152" cy="114" rx="16" ry="11" fill="${bodyMain}"/>
+            <!-- 圆润果冻身体 -->
+            <path d="M34 106 C34 55 58 34 90 34 C122 34 146 55 146 106 C146 146 125 160 90 160 C55 160 34 146 34 106 Z"
+                  fill="url(#${gradId})" stroke="#ffffff" stroke-width="3.5"/>
+            <!-- 果冻高光 -->
+            <ellipse cx="62" cy="56" rx="16" ry="8" transform="rotate(-22 62 56)" fill="#ffffff" opacity="0.55"/>
+            <!-- 科学家护目镜（戴在额头上） -->
+            <rect x="40" y="54" width="100" height="10" rx="5" fill="#78350f"/>
+            <circle cx="67" cy="58" r="19" fill="#e0f2fe" stroke="#f59e0b" stroke-width="5"/>
+            <circle cx="113" cy="58" r="19" fill="#e0f2fe" stroke="#f59e0b" stroke-width="5"/>
+            <rect x="84" y="54" width="12" height="8" rx="3" fill="#d97706"/>
+            <path d="M58 51 L66 63" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <path d="M104 51 L112 63" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <!-- 眼睛 -->
+            ${eyesMarkup}
+            <!-- 腮红 -->
+            <ellipse cx="50" cy="116" rx="9" ry="5.5" fill="${cheekColor}" opacity="0.65"/>
+            <ellipse cx="130" cy="116" rx="9" ry="5.5" fill="${cheekColor}" opacity="0.65"/>
+            <!-- 开心嘴巴 -->
+            <path d="M77 118 Q90 133 103 118 Z" fill="#be123c"/>
+            <path d="M82 123 Q90 129 98 123" fill="#fda4af"/>
+          </svg>
+        `;
+      },
+
+      /**
+       * 第一关五个颜色物品矢量图
+       */
+      getItemSVG(id) {
+        switch (id) {
+          case 'hong': // 红色苹果
+            return `
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M50 28 C34 18 16 28 18 52 C20 76 38 88 50 84 C62 88 80 76 82 52 C84 28 66 18 50 28 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+                <path d="M50 26 Q52 12 60 10" stroke="#78350f" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M52 20 Q68 10 74 22 Q62 28 52 20 Z" fill="#22c55e"/>
+                <ellipse cx="33" cy="42" rx="6" ry="11" transform="rotate(-18 33 42)" fill="#fca5a5" opacity="0.7"/>
+              </svg>`;
+          case 'cheng': // 橙色橘子
+            return `
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="54" r="33" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+                <circle cx="50" cy="22" r="5" fill="#15803d"/>
+                <path d="M50 22 Q68 12 76 23 Q62 30 50 22 Z" fill="#22c55e"/>
+                <circle cx="37" cy="42" r="3" fill="#fed7aa"/>
+                <circle cx="32" cy="52" r="2.5" fill="#fed7aa"/>
+                <circle cx="42" cy="35" r="2" fill="#fed7aa"/>
+              </svg>`;
+          case 'huang': // 黄色香蕉
+            return `
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M24 26 C22 58 46 82 82 76 C85 75 86 69 81 67 C56 64 40 48 36 24 C35 19 25 20 24 26 Z" fill="#facc15" stroke="#a16207" stroke-width="3"/>
+                <path d="M26 23 L33 18 L36 24 L25 27 Z" fill="#78350f"/>
+                <path d="M33 34 C35 52 48 66 72 69" stroke="#fef9c3" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </svg>`;
+          case 'lv': // 绿色树叶
+            return `
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M22 76 C20 40 48 20 82 22 C80 56 60 80 22 76 Z" fill="#22c55e" stroke="#166534" stroke-width="3"/>
+                <path d="M18 82 L70 32" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
+                <path d="M40 60 L38 44 M54 47 L52 33 M48 53 L64 55" stroke="#dcfce7" stroke-width="3" stroke-linecap="round"/>
+              </svg>`;
+          case 'lan': // 蓝色气球
+            return `
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M50 72 Q44 82 52 92" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="50,68 44,75 56,75" fill="#2563eb"/>
+                <ellipse cx="50" cy="42" rx="26" ry="30" fill="#3b82f6" stroke="#1e40af" stroke-width="3"/>
+                <ellipse cx="40" cy="31" rx="6" ry="11" transform="rotate(-20 40 31)" fill="#bfdbfe" opacity="0.8"/>
+              </svg>`;
+          default:
+            return '';
+        }
+      },
+
+      /**
+       * 第一关中性色调汉字小屋（严禁出现红橙黄绿蓝任何颜色暗示！）
+       */
+      getNeutralHouseSVG(char) {
+        return `
+          <svg viewBox="0 0 160 175" class="w-full h-full drop-shadow-[0_6px_8px_rgba(0,0,0,0.22)]">
+            <!-- 烟囱（统一浅木棕） -->
+            <rect x="110" y="28" width="18" height="32" rx="3" fill="#b08968" stroke="#6f4e37" stroke-width="3"/>
+            <!-- 屋身（统一奶油白墙壁） -->
+            <rect x="24" y="72" width="112" height="92" rx="10" fill="#fdf8f2" stroke="#8c6239" stroke-width="4"/>
+            <!-- 屋顶（统一浅木色，绝不带颜色提示） -->
+            <polygon points="10,78 80,18 150,78" fill="#d5b895" stroke="#7f5539" stroke-width="4" stroke-linejoin="round"/>
+            <!-- 门框牌匾区域 -->
+            <rect x="44" y="86" width="72" height="72" rx="12" fill="#f3e8d8" stroke="#a47148" stroke-width="3"/>
+            <!-- 唯一汉字标识 -->
+            <text x="80" y="138" text-anchor="middle" fill="#3b2818" font-size="50" font-weight="900">${char}</text>
+          </svg>
+        `;
+      }
+    };
+
+    /**
+     * 模块五：全局暂停系统 (PauseManager)
+     * 覆盖在当前关卡之上，冻结动画与计时器、停止语音与录音、保存进度并保留当前关卡状态
+     */
+    const PauseManager = (() => {
+      let paused = false;
+      let onPauseCallbacks = [];
+      let onResumeCallbacks = [];
+      let scheduledTimers = [];
+
+      const modal = document.getElementById('modal-pause');
+
+      function init() {
+        const blueEl = document.getElementById('pause-mascot-blue');
+        const yellowEl = document.getElementById('pause-mascot-yellow');
+        if (blueEl) blueEl.innerHTML = ArtFactory.getMascotSVG('blue', 'happy');
+        if (yellowEl) yellowEl.innerHTML = ArtFactory.getMascotSVG('yellow', 'wink');
+
+        document.getElementById('btn-global-pause').addEventListener('click', () => {
+          pause();
+        });
+
+        document.getElementById('btn-pause-resume').addEventListener('click', () => {
+          resume(false);
+          AudioManager.playClick();
+        });
+
+        document.getElementById('btn-pause-home').addEventListener('click', () => {
+          // 保存当前学习进度，不重置已完成关卡与学习记录，然后返回主页面
+          ProgressManager.save();
+          clearTimers();
+          resume(true);
+          AudioManager.playClick();
+          AppRouter.showMainPage();
+        });
+      }
+
+      /**
+       * 可暂停的延时调度器：暂停时自动冻结剩余时间，继续游戏时无缝恢复
+       */
+      function schedule(fn, delay) {
+        const entry = {
+          fn,
+          remaining: delay,
+          startTime: Date.now(),
+          timerId: null,
+          done: false
+        };
+        if (!paused) {
+          entry.timerId = setTimeout(() => {
+            entry.done = true;
+            scheduledTimers = scheduledTimers.filter(t => t !== entry);
+            fn();
+          }, delay);
+        }
+        scheduledTimers.push(entry);
+        return entry;
+      }
+
+      function clearTimers() {
+        scheduledTimers.forEach(entry => {
+          if (entry.timerId) clearTimeout(entry.timerId);
+          entry.done = true;
+        });
+        scheduledTimers = [];
+      }
+
+      function pause() {
+        if (paused) return;
+        paused = true;
+        document.body.classList.add('game-paused');
+        AudioManager.setPaused(true);
+
+        // 冻结所有正在等待执行的关卡延时器
+        const now = Date.now();
+        scheduledTimers.forEach(entry => {
+          if (!entry.done && entry.timerId) {
+            clearTimeout(entry.timerId);
+            entry.timerId = null;
+            entry.remaining = Math.max(0, entry.remaining - (now - entry.startTime));
+          }
+        });
+
+        // 先执行关卡暂停钩子（停止录音、清理拖动浮层等）
+        onPauseCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+
+        // 显示暂停菜单
+        modal.classList.remove('hidden');
+      }
+
+      function resume(silent = false) {
+        if (!paused) return;
+        paused = false;
+        document.body.classList.remove('game-paused');
+        AudioManager.setPaused(false);
+        modal.classList.add('hidden');
+
+        if (!silent) {
+          // 恢复被冻结的关卡延时器
+          const now = Date.now();
+          scheduledTimers.forEach(entry => {
+            if (!entry.done && entry.timerId === null) {
+              entry.startTime = now;
+              entry.timerId = setTimeout(() => {
+                entry.done = true;
+                scheduledTimers = scheduledTimers.filter(t => t !== entry);
+                entry.fn();
+              }, entry.remaining);
+            }
+          });
+          onResumeCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+        }
+      }
+
+      function isGamePaused() {
+        return paused;
+      }
+
+      function registerHooks(onPause, onResume) {
+        onPauseCallbacks = onPause ? [onPause] : [];
+        onResumeCallbacks = onResume ? [onResume] : [];
+      }
+
+      return { init, pause, resume, isGamePaused, registerHooks, schedule, clearTimers };
+    })();
+
+    /**
+     * 模块六：第一关——汉字回家 (Level1Controller)
+     * 五座统一中性色调小屋（严禁颜色暗示）+ 五个颜色物品，支持拖放和点击配对
+     */
+    const Level1Controller = (() => {
+      let houses = [];
+      let items = [];
+      let matchedIds = new Set();
+      let selectedItemId = null;
+      let dragState = null;
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function mount(container) {
+        matchedIds = new Set();
+        selectedItemId = null;
+        houses = shuffle(GAME_DATA.characters);
+        items = shuffle(GAME_DATA.characters);
+
+        const prev = ProgressManager.getState().levels[1];
+        if (prev.status === 'not_started') {
+          ProgressManager.updateLevel(1, { status: 'in_progress' });
+        }
+
+        PauseManager.registerHooks(() => cleanupDrag(), null);
+        render(container);
+        updateStepPill();
+        AudioManager.speakMandarin('请把颜色物品拖到或点进正确的汉字小屋。');
+      }
+
+      function updateStepPill() {
+        document.getElementById('level-step-pill').textContent = `已配对：${matchedIds.size} / 5`;
+      }
+
+      function render(container) {
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col justify-between items-center py-1 gap-2">
+            <!-- 引导提示与反馈横幅 -->
+            <div class="w-full max-w-4xl flex items-center justify-center gap-3">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0">${ArtFactory.getMascotSVG('blue', 'happy')}</div>
+              <div id="l1-feedback" class="flex-1 bg-white/95 border-3 border-amber-400 rounded-2xl px-4 py-2 text-center font-extrabold text-stone-800 text-sm sm:text-lg shadow-md">
+                请把颜色物品拖动到正确的汉字小屋，或者先点物品再点小屋！
+              </div>
+              <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0">${ArtFactory.getMascotSVG('yellow', 'wink')}</div>
+            </div>
+
+            <!-- 上排：五座统一中性色调汉字小屋 -->
+            <div id="l1-houses-row" class="w-full max-w-5xl grid grid-cols-5 gap-2 sm:gap-4 px-1 my-auto">
+              ${houses.map(h => `
+                <div data-house-id="${h.id}" class="l1-house relative flex flex-col items-center justify-center p-1 sm:p-2 rounded-3xl border-4 border-transparent transition-transform cursor-pointer hover:scale-105">
+                  <div class="w-24 h-28 sm:w-36 sm:h-40 lg:w-40 lg:h-44">
+                    ${ArtFactory.getNeutralHouseSVG(h.char)}
+                  </div>
+                  <!-- 配对成功后小屋门口出现对应颜色物品与小星星 -->
+                  <div id="l1-house-resident-${h.id}" class="hidden absolute bottom-2 right-2 w-10 h-10 sm:w-12 sm:h-12 bg-white rounded-full p-1 border-2 border-amber-400 shadow-lg anim-pop">
+                    ${ArtFactory.getItemSVG(h.id)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 下排：五个可拖动/可点击的颜色物品托盘 -->
+            <div class="w-full max-w-4xl bg-amber-100/95 border-4 border-amber-500 rounded-3xl px-3 sm:px-6 py-2.5 sm:py-3 shadow-xl">
+              <div id="l1-items-row" class="grid grid-cols-5 gap-2 sm:gap-4 place-items-center">
+                ${items.map(it => `
+                  <button type="button" data-item-id="${it.id}" class="l1-item flex flex-col items-center justify-center w-full max-w-[125px] py-1.5 px-2 rounded-2xl bg-white border-3 border-amber-300 shadow-md transition-all touch-none cursor-grab active:cursor-grabbing">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 pointer-events-none">
+                      ${ArtFactory.getItemSVG(it.id)}
+                    </div>
+                    <span class="mt-1 text-xs sm:text-sm font-extrabold text-stone-700 pointer-events-none">${it.itemName}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        bindInteractions(container);
+      }
+
+      function setFeedback(text, tone = 'neutral') {
+        const el = document.getElementById('l1-feedback');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'flex-1 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow-md border-3 transition-colors ' + (
+          tone === 'success'
+            ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+            : tone === 'error'
+            ? 'bg-rose-100 border-rose-500 text-rose-900'
+            : 'bg-white/95 border-amber-400 text-stone-800'
+        );
+      }
+
+      function bindInteractions(container) {
+        const itemBtns = container.querySelectorAll('.l1-item');
+        const houseEls = container.querySelectorAll('.l1-house');
+
+        // 点击小屋（配合先点击物品再点击小屋）
+        houseEls.forEach(houseEl => {
+          houseEl.addEventListener('click', () => {
+            if (PauseManager.isGamePaused()) return;
+            const targetId = houseEl.dataset.houseId;
+            if (selectedItemId) {
+              evaluateMatch(selectedItemId, targetId);
+            } else {
+              const charObj = GAME_DATA.characters.find(c => c.id === targetId);
+              if (charObj) AudioManager.speakMandarin(charObj.char);
+            }
+          });
+        });
+
+        // 物品支持指针拖动 + 点击选中
+        itemBtns.forEach(btn => {
+          btn.addEventListener('pointerdown', (e) => {
+            if (PauseManager.isGamePaused()) return;
+            const itemId = btn.dataset.itemId;
+            if (matchedIds.has(itemId)) return;
+
+            e.preventDefault();
+            AudioManager.playClick();
+
+            const startX = e.clientX;
+            const startY = e.clientY;
+            let moved = false;
+
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-ghost w-20 h-20 sm:w-24 sm:h-24 hidden';
+            ghost.innerHTML = ArtFactory.getItemSVG(itemId);
+            document.body.appendChild(ghost);
+
+            dragState = { itemId, ghost, btn };
+
+            const onMove = (ev) => {
+              if (PauseManager.isGamePaused()) {
+                cleanupDrag();
+                return;
+              }
+              const dx = ev.clientX - startX;
+              const dy = ev.clientY - startY;
+              if (!moved && Math.hypot(dx, dy) > 8) {
+                moved = true;
+                ghost.classList.remove('hidden');
+                btn.style.opacity = '0.4';
+              }
+              if (moved) {
+                ghost.style.left = `${ev.clientX}px`;
+                ghost.style.top = `${ev.clientY}px`;
+                highlightHoveredHouse(ev.clientX, ev.clientY);
+              }
+            };
+
+            const onUp = (ev) => {
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+
+              if (moved) {
+                const targetHouseId = findHouseUnderPoint(ev.clientX, ev.clientY);
+                cleanupDrag();
+                if (targetHouseId) {
+                  evaluateMatch(itemId, targetHouseId);
+                }
+              } else {
+                cleanupDrag();
+                toggleSelectItem(itemId);
+              }
+            };
+
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+          });
+        });
+      }
+
+      function cleanupDrag() {
+        if (!dragState) return;
+        if (dragState.ghost && dragState.ghost.parentNode) {
+          dragState.ghost.parentNode.removeChild(dragState.ghost);
+        }
+        if (dragState.btn) {
+          dragState.btn.style.opacity = matchedIds.has(dragState.itemId) ? '0.25' : '1';
+        }
+        document.querySelectorAll('.l1-house').forEach(el => {
+          el.classList.remove('border-amber-400', 'bg-amber-200/30', 'scale-105');
+        });
+        dragState = null;
+      }
+
+      function highlightHoveredHouse(x, y) {
+        document.querySelectorAll('.l1-house').forEach(el => {
+          const r = el.getBoundingClientRect();
+          const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+          el.classList.toggle('border-amber-400', inside);
+          el.classList.toggle('bg-amber-200/30', inside);
+          el.classList.toggle('scale-105', inside);
+        });
+      }
+
+      function findHouseUnderPoint(x, y) {
+        let found = null;
+        document.querySelectorAll('.l1-house').forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+            found = el.dataset.houseId;
+          }
+        });
+        return found;
+      }
+
+      function toggleSelectItem(itemId) {
+        if (matchedIds.has(itemId)) return;
+        selectedItemId = selectedItemId === itemId ? null : itemId;
+        document.querySelectorAll('.l1-item').forEach(el => {
+          const isSel = el.dataset.itemId === selectedItemId;
+          el.classList.toggle('ring-4', isSel);
+          el.classList.toggle('ring-orange-500', isSel);
+          el.classList.toggle('-translate-y-2', isSel);
+        });
+        if (selectedItemId) {
+          const itemObj = GAME_DATA.characters.find(c => c.id === selectedItemId);
+          setFeedback(`已选中「${itemObj.itemName}」，请点击对应的汉字小屋！`, 'neutral');
+        }
+      }
+
+      function evaluateMatch(itemId, houseId) {
+        if (matchedIds.has(itemId)) return;
+        const houseChar = GAME_DATA.characters.find(c => c.id === houseId);
+
+        if (itemId === houseId) {
+          // 正确配对
+          matchedIds.add(itemId);
+          selectedItemId = null;
+          AudioManager.playSuccess();
+          setFeedback(`太棒了！你找到了正确的家！（${houseChar.itemName} → ${houseChar.char}）`, 'success');
+          AudioManager.speakMandarin(`太棒了！${houseChar.char}`);
+
+          const itemBtn = document.querySelector(`.l1-item[data-item-id="${itemId}"]`);
+          if (itemBtn) {
+            itemBtn.classList.remove('ring-4', 'ring-orange-500', '-translate-y-2');
+            itemBtn.classList.add('opacity-25', 'pointer-events-none');
+          }
+          const resident = document.getElementById(`l1-house-resident-${houseId}`);
+          if (resident) resident.classList.remove('hidden');
+
+          const houseCard = document.querySelector(`.l1-house[data-house-id="${houseId}"]`);
+          if (houseCard) houseCard.classList.add('anim-pop');
+
+          updateStepPill();
+          ProgressManager.updateLevel(1, {
+            status: matchedIds.size === 5 ? 'completed' : 'in_progress',
+            matchedCount: matchedIds.size,
+            correctCount: matchedIds.size
+          });
+
+          if (matchedIds.size === 5) {
+            PauseManager.schedule(() => {
+              AppRouter.showLevelComplete(1, '你成功把五个颜色物品送回了正确的汉字小屋！');
+            }, 950);
+          }
+        } else {
+          // 错误配对
+          AudioManager.playError();
+          setFeedback(`再试试看，你可以的！提示：这座小屋是「${houseChar.char}」字屋。`, 'error');
+          AudioManager.speakMandarin(houseChar.char);
+
+          const houseCard = document.querySelector(`.l1-house[data-house-id="${houseId}"]`);
+          if (houseCard) {
+            houseCard.classList.remove('anim-shake');
+            void houseCard.offsetWidth;
+            houseCard.classList.add('anim-shake');
+          }
+        }
+      }
+
+      return { mount };
+    })();
+
+    /**
+     * 模块七：第二关——汉字结构师 (Level2Controller)
+     * 辨认左右结构（红、橙、绿）、上下结构（蓝）、上中下结构（黄）
+     * 答对后才显示准确的部件拆解或字形分区教学动画
+     */
+    const Level2Controller = (() => {
+      let queue = [];
+      let currentIndex = 0;
+      let solvedCurrent = false;
+      let correctCount = 0;
+      let activeDragCleanup = null;
+
+      function mount(container) {
+        queue = [...GAME_DATA.characters];
+        currentIndex = 0;
+        solvedCurrent = false;
+        correctCount = 0;
+        activeDragCleanup = null;
+
+        if (ProgressManager.getState().levels[2].status === 'not_started') {
+          ProgressManager.updateLevel(2, { status: 'in_progress' });
+        }
+
+        PauseManager.registerHooks(() => {
+          if (activeDragCleanup) activeDragCleanup();
+        }, null);
+        renderQuestion(container);
+      }
+
+      function renderQuestion(container) {
+        solvedCurrent = false;
+        const item = queue[currentIndex];
+        document.getElementById('level-step-pill').textContent = `第 ${currentIndex + 1} / 5 题`;
+
+        container.innerHTML = `
+          <div class="w-full h-full max-w-5xl flex flex-col justify-between items-center py-1 gap-2">
+            <!-- 顶部提示栏 -->
+            <div class="w-full flex items-center justify-center gap-3">
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('blue', 'happy')}</div>
+              <div id="l2-feedback" class="flex-1 bg-white/95 border-3 border-lime-500 rounded-2xl px-4 py-2 text-center font-extrabold text-stone-800 text-sm sm:text-lg shadow">
+                请把「<span class="text-orange-600 text-xl">${item.char}</span>」字拖到或点入正确的结构框！
+              </div>
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('yellow', 'happy')}</div>
+            </div>
+
+            <!-- 中央待分类汉字卡片（答对前绝不显示部件拆解） -->
+            <div class="flex flex-col items-center justify-center my-auto">
+              <div id="l2-char-tile" class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-white border-4 border-amber-500 shadow-xl flex items-center justify-center cursor-grab active:cursor-grabbing touch-none transition-transform hover:scale-105">
+                <span class="font-kaiti text-7xl sm:text-8xl font-black text-stone-900 pointer-events-none">${item.char}</span>
+              </div>
+              <span class="mt-1.5 text-xs sm:text-sm font-bold text-amber-100 bg-indigo-950/60 px-3 py-0.5 rounded-full">
+                提示：可以拖动汉字，也可以直接点击下方的结构框
+              </span>
+            </div>
+
+            <!-- 答题后才显示的汉字结构拆解教学面板 -->
+            <div id="l2-decomposition-panel" class="hidden w-full max-w-3xl bg-emerald-50 border-4 border-emerald-500 rounded-3xl p-3 sm:p-4 shadow-xl anim-pop">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div id="l2-decomp-visual" class="flex items-center justify-center gap-3 shrink-0"></div>
+                <div class="flex-1 text-center sm:text-left">
+                  <div class="text-emerald-800 font-black text-base sm:text-lg mb-1">答对了！汉字结构揭秘：</div>
+                  <p id="l2-decomp-text" class="text-stone-800 font-bold text-sm sm:text-base"></p>
+                </div>
+                <button id="btn-l2-next" class="btn-3d btn-orange px-6 py-2.5 text-base sm:text-lg shrink-0">
+                  <span>${currentIndex < 4 ? '下一题 ➔' : '完成本关'}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 下方三个结构选择框 -->
+            <div id="l2-boxes-row" class="w-full grid grid-cols-3 gap-2.5 sm:gap-5 px-1">
+              <!-- 左右结构 -->
+              <button type="button" data-struct="左右结构" class="l2-struct-box lab-panel p-2.5 sm:p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-transform hover:scale-105">
+                <span class="font-extrabold text-base sm:text-xl text-amber-950">左右结构</span>
+                <div class="w-20 h-16 sm:w-28 sm:h-20 grid grid-cols-2 gap-1.5 p-1.5 bg-amber-100 rounded-xl border-2 border-amber-400 pointer-events-none">
+                  <div class="bg-sky-300 border-2 border-sky-600 rounded-lg"></div>
+                  <div class="bg-amber-300 border-2 border-amber-600 rounded-lg"></div>
+                </div>
+              </button>
+
+              <!-- 上下结构 -->
+              <button type="button" data-struct="上下结构" class="l2-struct-box lab-panel p-2.5 sm:p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-transform hover:scale-105">
+                <span class="font-extrabold text-base sm:text-xl text-amber-950">上下结构</span>
+                <div class="w-20 h-16 sm:w-28 sm:h-20 grid grid-rows-2 gap-1.5 p-1.5 bg-amber-100 rounded-xl border-2 border-amber-400 pointer-events-none">
+                  <div class="bg-sky-300 border-2 border-sky-600 rounded-lg"></div>
+                  <div class="bg-amber-300 border-2 border-amber-600 rounded-lg"></div>
+                </div>
+              </button>
+
+              <!-- 上中下结构 -->
+              <button type="button" data-struct="上中下结构" class="l2-struct-box lab-panel p-2.5 sm:p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-transform hover:scale-105">
+                <span class="font-extrabold text-base sm:text-xl text-amber-950">上中下结构</span>
+                <div class="w-20 h-16 sm:w-28 sm:h-20 grid grid-rows-3 gap-1 p-1.5 bg-amber-100 rounded-xl border-2 border-amber-400 pointer-events-none">
+                  <div class="bg-sky-300 border-2 border-sky-600 rounded"></div>
+                  <div class="bg-emerald-300 border-2 border-emerald-600 rounded"></div>
+                  <div class="bg-amber-300 border-2 border-amber-600 rounded"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+        `;
+
+        bindLevel2Events(container, item);
+        AudioManager.speakMandarin(`请判断“${item.char}”是什么结构？`);
+      }
+
+      function bindLevel2Events(container, item) {
+        const tile = document.getElementById('l2-char-tile');
+        const boxes = container.querySelectorAll('.l2-struct-box');
+
+        // 点击结构框直接作答
+        boxes.forEach(box => {
+          box.addEventListener('click', () => {
+            if (PauseManager.isGamePaused() || solvedCurrent) return;
+            checkStructure(box.dataset.struct, box, item, container);
+          });
+        });
+
+        // 拖动汉字卡片到结构框
+        tile.addEventListener('pointerdown', (e) => {
+          if (PauseManager.isGamePaused() || solvedCurrent) return;
+          e.preventDefault();
+          AudioManager.playClick();
+
+          const ghost = document.createElement('div');
+          ghost.className = 'drag-ghost w-24 h-24 rounded-2xl bg-white border-4 border-orange-500 flex items-center justify-center font-kaiti text-6xl font-black text-stone-900 hidden';
+          ghost.textContent = item.char;
+          document.body.appendChild(ghost);
+
+          let moved = false;
+          const sx = e.clientX;
+          const sy = e.clientY;
+
+          const finishDrag = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+            tile.style.opacity = '1';
+            boxes.forEach(b => b.classList.remove('ring-4', 'ring-orange-500'));
+            activeDragCleanup = null;
+          };
+
+          activeDragCleanup = finishDrag;
+
+          const onMove = (ev) => {
+            if (PauseManager.isGamePaused()) {
+              finishDrag();
+              return;
+            }
+            if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+              moved = true;
+              ghost.classList.remove('hidden');
+              tile.style.opacity = '0.45';
+            }
+            if (moved) {
+              ghost.style.left = `${ev.clientX}px`;
+              ghost.style.top = `${ev.clientY}px`;
+              boxes.forEach(b => {
+                const r = b.getBoundingClientRect();
+                const hit = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+                b.classList.toggle('ring-4', hit);
+                b.classList.toggle('ring-orange-500', hit);
+              });
+            }
+          };
+
+          const onUp = (ev) => {
+            let hitBox = null;
+            boxes.forEach(b => {
+              const r = b.getBoundingClientRect();
+              if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                hitBox = b;
+              }
+            });
+            finishDrag();
+
+            if (moved && hitBox && !PauseManager.isGamePaused()) {
+              checkStructure(hitBox.dataset.struct, hitBox, item, container);
+            }
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      function checkStructure(chosenStruct, boxEl, item, container) {
+        const fb = document.getElementById('l2-feedback');
+
+        if (chosenStruct === item.structure) {
+          solvedCurrent = true;
+          correctCount++;
+          AudioManager.playSuccess();
+          boxEl.classList.add('ring-4', 'ring-emerald-500', 'bg-emerald-50');
+          fb.textContent = `太棒了！「${item.char}」确实是${item.structure}！`;
+          fb.className = 'flex-1 bg-emerald-100 border-3 border-emerald-500 text-emerald-900 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+
+          // 展示答对后的部件拆解或准确字形分区动画
+          showDecompositionAnimation(item);
+          AudioManager.speakMandarin(item.structureExplain);
+
+          const isLast = currentIndex === queue.length - 1;
+          ProgressManager.updateLevel(2, {
+            status: isLast ? 'completed' : 'in_progress',
+            completedCount: currentIndex + 1,
+            correctCount
+          });
+
+          document.getElementById('btn-l2-next').addEventListener('click', () => {
+            AudioManager.playClick();
+            if (currentIndex < queue.length - 1) {
+              currentIndex++;
+              renderQuestion(container);
+            } else {
+              AppRouter.showLevelComplete(2, '你成功掌握了五个颜色汉字的间架结构！');
+            }
+          });
+        } else {
+          AudioManager.playError();
+          fb.textContent = '再仔细看看汉字的结构！';
+          fb.className = 'flex-1 bg-rose-100 border-3 border-rose-500 text-rose-900 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+          boxEl.classList.remove('anim-shake');
+          void boxEl.offsetWidth;
+          boxEl.classList.add('anim-shake');
+          AudioManager.speakMandarin('再仔细看看汉字的结构！');
+        }
+      }
+
+      /**
+       * 依据真实汉字字形生成部件拆解动画：
+       * - 左右结构（红、橙、绿）：左右部件分开着色展示
+       * - 上下结构（蓝）与上中下结构（黄）：不强行割裂笔画，而是用精确的字形区域色带说明层次
+       */
+      function showDecompositionAnimation(item) {
+        const panel = document.getElementById('l2-decomposition-panel');
+        const visual = document.getElementById('l2-decomp-visual');
+        const text = document.getElementById('l2-decomp-text');
+        const tile = document.getElementById('l2-char-tile');
+
+        if (tile) tile.classList.add('hidden');
+        panel.classList.remove('hidden');
+        text.textContent = item.structureExplain;
+
+        if (item.parts && item.parts.length === 2) {
+          visual.innerHTML = `
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border-3 border-stone-400 flex items-center justify-center font-kaiti text-4xl sm:text-5xl font-black text-stone-800">
+              ${item.char}
+            </div>
+            <span class="text-2xl font-black text-emerald-700">=</span>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 border-3 border-sky-500 flex flex-col items-center justify-center anim-pop">
+              <span class="font-kaiti text-3xl sm:text-4xl font-black text-sky-900">${item.parts[0]}</span>
+              <span class="text-[10px] font-bold text-sky-700">左边部分</span>
+            </div>
+            <span class="text-2xl font-black text-emerald-700">+</span>
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-100 border-3 border-amber-500 flex flex-col items-center justify-center anim-pop">
+              <span class="font-kaiti text-3xl sm:text-4xl font-black text-amber-900">${item.parts[1]}</span>
+              <span class="text-[10px] font-bold text-amber-700">右边部分</span>
+            </div>
+          `;
+        } else if (item.structureType === 'top-mid-bottom') {
+          // 「黄」字准确上、中、下三层字形分区高亮，不破坏真实笔画
+          visual.innerHTML = `
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-3 border-emerald-600 flex items-center justify-center overflow-hidden shadow">
+              <div class="absolute inset-x-0 top-0 h-[34%] bg-sky-200/75 border-b border-dashed border-sky-500"></div>
+              <div class="absolute inset-x-0 top-[34%] h-[36%] bg-emerald-200/75 border-b border-dashed border-emerald-600"></div>
+              <div class="absolute inset-x-0 bottom-0 h-[30%] bg-amber-200/75"></div>
+              <span class="relative z-10 font-kaiti text-6xl sm:text-7xl font-black text-stone-900">${item.char}</span>
+            </div>
+            <div class="flex flex-col gap-1 text-xs font-extrabold">
+              <span class="px-2 py-0.5 rounded bg-sky-200 text-sky-900">上部分</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900">中部分</span>
+              <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900">下部分</span>
+            </div>
+          `;
+        } else {
+          // 「蓝」字准确上、下两层字形分区高亮
+          visual.innerHTML = `
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-3 border-emerald-600 flex items-center justify-center overflow-hidden shadow">
+              <div class="absolute inset-x-0 top-0 h-[34%] bg-sky-200/75 border-b-2 border-dashed border-sky-500"></div>
+              <div class="absolute inset-x-0 bottom-0 h-[66%] bg-amber-200/75"></div>
+              <span class="relative z-10 font-kaiti text-6xl sm:text-7xl font-black text-stone-900">${item.char}</span>
+            </div>
+            <div class="flex flex-col gap-1.5 text-xs font-extrabold">
+              <span class="px-2.5 py-1 rounded bg-sky-200 text-sky-900">上方部分</span>
+              <span class="px-2.5 py-1 rounded bg-amber-200 text-amber-900">下方部分</span>
+            </div>
+          `;
+        }
+      }
+
+      return { mount };
+    })();
+
+    /**
+     * 模块八：第三关——听音找字 (Level3Controller)
+     * 播放标准普通话读音，答题前绝不显示拼音，选项顺序随机
+     */
+    const Level3Controller = (() => {
+      let questions = [];
+      let currentIndex = 0;
+      let locked = false;
+      let correctCount = 0;
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function mount(container) {
+        questions = shuffle(GAME_DATA.characters);
+        currentIndex = 0;
+        locked = false;
+        correctCount = 0;
+
+        if (ProgressManager.getState().levels[3].status === 'not_started') {
+          ProgressManager.updateLevel(3, { status: 'in_progress' });
+        }
+
+        PauseManager.registerHooks(
+          () => AudioManager.stopSpeech(),
+          null
+        );
+
+        renderQuestion(container);
+      }
+
+      function renderQuestion(container) {
+        locked = false;
+        const target = questions[currentIndex];
+        const options = shuffle(GAME_DATA.characters);
+        document.getElementById('level-step-pill').textContent = `第 ${currentIndex + 1} / 5 题`;
+
+        container.innerHTML = `
+          <div class="w-full h-full max-w-4xl flex flex-col justify-between items-center py-2 gap-3">
+            <!-- 引导提示 -->
+            <div class="w-full flex items-center justify-center gap-3">
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('blue', 'happy')}</div>
+              <div id="l3-feedback" class="flex-1 bg-white/95 border-3 border-sky-400 rounded-2xl px-4 py-2 text-center font-extrabold text-stone-800 text-sm sm:text-lg shadow">
+                请听一听标准普通话读音，选择你听到的汉字！
+              </div>
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('yellow', 'wink')}</div>
+            </div>
+
+            <!-- 中央大扬声器按钮（答题前不显示任何拼音） -->
+            <div class="flex flex-col items-center justify-center my-auto">
+              <button id="btn-l3-play" type="button" class="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border-6 border-white shadow-[0_10px_0_#1d4ed8,0_16px_28px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center text-white cursor-pointer transition-transform active:translate-y-1.5">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 fill-current" viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+                <span class="text-xs sm:text-sm font-black mt-1">再听一次</span>
+              </button>
+              <div id="l3-reward-pinyin" class="hidden mt-3 px-5 py-1 rounded-full bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-black text-lg sm:text-xl anim-pop">
+                ${target.char}（${target.pinyin}）
+              </div>
+            </div>
+
+            <!-- 下方五个随机顺序汉字选项 -->
+            <div class="w-full grid grid-cols-5 gap-2.5 sm:gap-4 px-1 pb-2">
+              ${options.map(opt => `
+                <button type="button" data-char-id="${opt.id}" class="l3-option lab-panel py-4 sm:py-6 flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:translate-y-1">
+                  <span class="font-kaiti text-4xl sm:text-6xl font-black text-stone-900 pointer-events-none">${opt.char}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const playBtn = document.getElementById('btn-l3-play');
+        const playTargetAudio = () => {
+          if (PauseManager.isGamePaused()) return;
+          playBtn.classList.add('scale-105');
+          AudioManager.speakMandarin(target.char, true, () => {
+            playBtn.classList.remove('scale-105');
+          });
+        };
+
+        playBtn.addEventListener('click', () => {
+          AudioManager.playClick();
+          playTargetAudio();
+        });
+
+        container.querySelectorAll('.l3-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (PauseManager.isGamePaused() || locked) return;
+            const chosenId = btn.dataset.charId;
+            const fb = document.getElementById('l3-feedback');
+
+            if (chosenId === target.id) {
+              locked = true;
+              correctCount++;
+              AudioManager.playSuccess();
+              btn.classList.add('ring-4', 'ring-emerald-500', 'bg-emerald-50');
+              fb.textContent = '答对了！你的耳朵真灵！';
+              fb.className = 'flex-1 bg-emerald-100 border-3 border-emerald-500 text-emerald-900 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+
+              // 答对后才显示拼音作为学习巩固
+              document.getElementById('l3-reward-pinyin').classList.remove('hidden');
+
+              const isLast = currentIndex === questions.length - 1;
+              ProgressManager.updateLevel(3, {
+                status: isLast ? 'completed' : 'in_progress',
+                completedCount: currentIndex + 1,
+                correctCount
+              });
+
+              PauseManager.schedule(() => {
+                if (!isLast) {
+                  currentIndex++;
+                  renderQuestion(container);
+                } else {
+                  AppRouter.showLevelComplete(3, '你听音辨认出了全部五个颜色汉字！');
+                }
+              }, 1150);
+            } else {
+              AudioManager.playError();
+              fb.textContent = '再听一次，仔细听听！';
+              fb.className = 'flex-1 bg-rose-100 border-3 border-rose-500 text-rose-900 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+              btn.classList.remove('anim-shake');
+              void btn.offsetWidth;
+              btn.classList.add('anim-shake');
+              PauseManager.schedule(() => playTargetAudio(), 350);
+            }
+          });
+        });
+
+        // 进入新题目自动播放一次标准普通话读音
+        PauseManager.schedule(() => playTargetAudio(), 250);
+      }
+
+      return { mount };
+    })();
+
+    /**
+     * 模块九：第四关——小小朗读家 (Level4Controller)
+     * 保留浏览器原生普通话语音识别 (SpeechRecognition zh-CN)，
+     * 以完整颜色词语（红色、橙色、黄色、绿色、蓝色）作为朗读与识别目标，
+     * 具备清晰的中文麦克风权限提示，支持重新朗读与跳过，绝不阻塞通关
+     */
+    const Level4Controller = (() => {
+      let chars = [];
+      let currentIndex = 0;
+      let micConsentGiven = false;
+      let recognition = null;
+      let isListening = false;
+      let stats = { correctCount: 0, retryCount: 0, skipCount: 0 };
+
+      const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function mount(container) {
+        chars = [...GAME_DATA.characters];
+        currentIndex = 0;
+        isListening = false;
+        stats = { correctCount: 0, retryCount: 0, skipCount: 0 };
+
+        if (ProgressManager.getState().levels[4].status === 'not_started') {
+          ProgressManager.updateLevel(4, { status: 'in_progress' });
+        }
+
+        PauseManager.registerHooks(
+          () => stopListening(),
+          null
+        );
+
+        render(container);
+      }
+
+      function stopListening() {
+        isListening = false;
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {}
+          recognition = null;
+        }
+        updateMicButtonUI(false);
+      }
+
+      function updateMicButtonUI(listening) {
+        const micBtn = document.getElementById('btn-l4-mic');
+        const waveText = document.getElementById('l4-mic-status');
+        const currentWord = chars[currentIndex] ? chars[currentIndex].word : '';
+        if (!micBtn || !waveText) return;
+        if (listening) {
+          micBtn.classList.add('ring-8', 'ring-rose-300', 'scale-105');
+          waveText.textContent = `正在聆听你的朗读，请大声说出「${currentWord}」……`;
+        } else {
+          micBtn.classList.remove('ring-8', 'ring-rose-300', 'scale-105');
+          waveText.textContent = '点击麦克风开始朗读';
+        }
+      }
+
+      function render(container) {
+        stopListening();
+        const item = chars[currentIndex];
+        document.getElementById('level-step-pill').textContent = `第 ${currentIndex + 1} / 5 词`;
+
+        container.innerHTML = `
+          <div class="w-full h-full max-w-4xl flex flex-col justify-between items-center py-1.5 gap-2">
+            <!-- 顶部引导提示 -->
+            <div class="w-full flex items-center justify-center gap-3">
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('blue', 'happy')}</div>
+              <div id="l4-feedback" class="flex-1 bg-white/95 border-3 border-rose-400 rounded-2xl px-4 py-2 text-center font-extrabold text-stone-800 text-sm sm:text-lg shadow">
+                请大声朗读下面的完整词语「<span class="text-rose-600">${item.word}</span>」！可以先听示范读音哦！
+              </div>
+              <div class="w-12 h-12 shrink-0">${ArtFactory.getMascotSVG('yellow', 'happy')}</div>
+            </div>
+
+            <!-- 中央完整词语卡片 + 示范朗读按钮 -->
+            <div class="flex flex-col items-center justify-center my-auto">
+              <div class="lab-panel px-10 sm:px-14 py-4 sm:py-6 flex flex-col items-center">
+                <span class="text-amber-700 font-black text-xl sm:text-2xl mb-1 tracking-wide">${item.wordPinyin}</span>
+                <span class="font-kaiti text-6xl sm:text-7xl lg:text-8xl font-black text-stone-900 leading-none tracking-wider">${item.word}</span>
+                <button id="btn-l4-model" type="button" class="mt-3 btn-3d btn-blue px-4 py-1.5 text-xs sm:text-sm">
+                  <span>🔊 听示范读音</span>
+                </button>
+              </div>
+
+              <!-- 诚实的技术说明小提示 -->
+              <p class="mt-2 text-center text-xs text-amber-100/90 bg-indigo-950/60 px-4 py-1 rounded-full max-w-xl">
+                小提示：请大声完整地读出词语「${item.word}」，语音识别将核对你的朗读内容，并请跟着示范注意声调高低哦！
+              </p>
+            </div>
+
+            <!-- 麦克风权限首次友好提示框（在学生点击麦克风前或首次使用时展示） -->
+            <div id="l4-permission-box" class="${micConsentGiven ? 'hidden' : ''} w-full max-w-lg bg-amber-50 border-3 border-amber-500 rounded-2xl p-3 text-center shadow-lg">
+              <p class="font-extrabold text-amber-950 text-sm sm:text-base mb-2">
+                我们需要使用麦克风，才能听见你的朗读。
+              </p>
+              <div class="flex items-center justify-center gap-3">
+                <button id="btn-l4-grant-mic" type="button" class="btn-3d btn-green px-5 py-1.5 text-sm sm:text-base">
+                  允许使用麦克风
+                </button>
+                <button id="btn-l4-decline-mic" type="button" class="btn-3d btn-cream px-4 py-1.5 text-sm">
+                  暂不使用麦克风
+                </button>
+              </div>
+            </div>
+
+            <!-- 底部录音控制区 -->
+            <div class="w-full flex flex-col items-center gap-2 pb-1">
+              <div class="flex items-center justify-center gap-4 sm:gap-6">
+                <button id="btn-l4-retry" type="button" class="btn-3d btn-cream px-5 py-2.5 text-sm sm:text-base">
+                  <span>↻ 重新朗读</span>
+                </button>
+
+                <button id="btn-l4-mic" type="button" aria-label="麦克风" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-rose-400 to-rose-600 border-4 border-white shadow-[0_8px_0_#9f1239,0_12px_20px_rgba(0,0,0,0.35)] flex items-center justify-center text-white cursor-pointer transition-transform active:translate-y-1">
+                  <svg class="w-10 h-10 sm:w-12 sm:h-12 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+                  </svg>
+                </button>
+
+                <button id="btn-l4-skip" type="button" class="btn-3d btn-cream px-5 py-2.5 text-sm sm:text-base">
+                  <span>跳过这个词 ➔</span>
+                </button>
+              </div>
+              <div id="l4-mic-status" class="text-amber-100 font-bold text-xs sm:text-sm">
+                点击麦克风开始朗读
+              </div>
+            </div>
+          </div>
+        `;
+
+        bindLevel4Events(container, item);
+      }
+
+      function bindLevel4Events(container, item) {
+        const fb = document.getElementById('l4-feedback');
+
+        document.getElementById('btn-l4-model').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          AudioManager.speakMandarin(item.word, true);
+        });
+
+        const grantBtn = document.getElementById('btn-l4-grant-mic');
+        if (grantBtn) {
+          grantBtn.addEventListener('click', () => {
+            if (PauseManager.isGamePaused()) return;
+            AudioManager.playClick();
+            micConsentGiven = true;
+            document.getElementById('l4-permission-box').classList.add('hidden');
+            startSpeechRecognition(container, item);
+          });
+        }
+
+        const declineBtn = document.getElementById('btn-l4-decline-mic');
+        if (declineBtn) {
+          declineBtn.addEventListener('click', () => {
+            if (PauseManager.isGamePaused()) return;
+            AudioManager.playClick();
+            document.getElementById('l4-permission-box').classList.add('hidden');
+            fb.textContent = `已跳过麦克风授权。你可以点击「听示范读音」跟读「${item.word}」，然后点击「跳过这个词」继续！`;
+          });
+        }
+
+        document.getElementById('btn-l4-mic').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          if (!micConsentGiven) {
+            const box = document.getElementById('l4-permission-box');
+            box.classList.remove('hidden');
+            box.classList.add('anim-shake');
+            return;
+          }
+          if (isListening) {
+            stopListening();
+          } else {
+            startSpeechRecognition(container, item);
+          }
+        });
+
+        document.getElementById('btn-l4-retry').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          stats.retryCount++;
+          saveStats(false);
+          fb.textContent = `没关系，准备好再按一次麦克风，完整朗读「${item.word}」！`;
+          fb.className = 'flex-1 bg-white/95 border-3 border-rose-400 rounded-2xl px-4 py-2 text-center font-extrabold text-stone-800 text-sm sm:text-lg shadow';
+          if (micConsentGiven) startSpeechRecognition(container, item);
+        });
+
+        document.getElementById('btn-l4-skip').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          stopListening();
+          stats.skipCount++;
+          advanceNext(container);
+        });
+      }
+
+      function startSpeechRecognition(container, item) {
+        const fb = document.getElementById('l4-feedback');
+        if (!SpeechRecClass) {
+          fb.textContent = `当前浏览器不支持实时语音识别，请点击「听示范读音」大声跟读「${item.word}」，再点击「跳过这个词」继续！`;
+          return;
+        }
+
+        stopListening();
+        try {
+          recognition = new SpeechRecClass();
+          recognition.lang = 'zh-CN';
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 5;
+          isListening = true;
+          updateMicButtonUI(true);
+
+          recognition.onresult = (event) => {
+            isListening = false;
+            updateMicButtonUI(false);
+            if (PauseManager.isGamePaused()) return;
+
+            const transcripts = [];
+            for (let i = 0; i < event.results[0].length; i++) {
+              transcripts.push(event.results[0][i].transcript.trim());
+            }
+            const combined = transcripts.join(' ');
+            const normalizeTranscript = (str) => str.replace(/[\s，。！？、,.!?]/g, '');
+            // 以完整颜色词语作为目标进行语音识别核对
+            const matched = transcripts.some(t => normalizeTranscript(t).includes(item.word));
+
+            if (matched) {
+              stats.correctCount++;
+              AudioManager.playSuccess();
+              fb.textContent = `读得真好！你成功朗读了「${item.word}」！`;
+              fb.className = 'flex-1 bg-emerald-100 border-3 border-emerald-500 text-emerald-900 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+              AudioManager.speakMandarin(`读得真好！${item.word}`);
+
+              PauseManager.schedule(() => {
+                advanceNext(container);
+              }, 1100);
+            } else {
+              stats.retryCount++;
+              saveStats(false);
+              AudioManager.playError();
+              const heardHint = combined ? `（系统听成了“${combined}”）` : '';
+              fb.textContent = `没关系，请再试一次，大声完整地读出「${item.word}」！${heardHint}`;
+              fb.className = 'flex-1 bg-amber-100 border-3 border-amber-500 text-amber-950 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+            }
+          };
+
+          recognition.onerror = (event) => {
+            isListening = false;
+            updateMicButtonUI(false);
+            if (PauseManager.isGamePaused() || event.error === 'aborted') return;
+
+            // 全部映射为友好简体中文提示，绝不暴露英文错误代码
+            let cnMsg = `没关系，请再试一次，靠近麦克风大声完整地读出「${item.word}」！`;
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              cnMsg = '麦克风权限未开启，你可以在浏览器设置中允许麦克风，或直接点击「跳过这个词」继续冒险！';
+            } else if (event.error === 'no-speech') {
+              cnMsg = `没有听到声音哦，请再试一次，大声读出「${item.word}」或点击「跳过这个词」！`;
+            } else if (event.error === 'audio-capture') {
+              cnMsg = '没有检测到可用的麦克风设备，你可以听示范跟读后点击「跳过这个词」。';
+            }
+            fb.textContent = cnMsg;
+            fb.className = 'flex-1 bg-amber-100 border-3 border-amber-500 text-amber-950 rounded-2xl px-4 py-2 text-center font-extrabold text-sm sm:text-lg shadow';
+          };
+
+          recognition.onend = () => {
+            isListening = false;
+            updateMicButtonUI(false);
+          };
+
+          recognition.start();
+        } catch (err) {
+          isListening = false;
+          updateMicButtonUI(false);
+          fb.textContent = '无法启动录音，请点击「跳过这个词」继续完成本关！';
+        }
+      }
+
+      function saveStats(completed) {
+        ProgressManager.updateLevel(4, {
+          status: completed ? 'completed' : 'in_progress',
+          correctCount: stats.correctCount,
+          retryCount: stats.retryCount,
+          skipCount: stats.skipCount
+        });
+      }
+
+      function advanceNext(container) {
+        if (currentIndex < chars.length - 1) {
+          saveStats(false);
+          currentIndex++;
+          render(container);
+        } else {
+          saveStats(true);
+          AppRouter.showLevelComplete(
+            4,
+            `朗读完成！成功识别 ${stats.correctCount} 个颜色词语，重试 ${stats.retryCount} 次，跳过 ${stats.skipCount} 个。`
+          );
+        }
+      }
+
+      return { mount };
+    })();
+
+    /**
+     * 模块十：第五关——汉字书法师 (Level5Controller)
+     * 真实笔顺数据 + 田字格画布触控/鼠标描红
+     * 阶段一：跟随系统笔顺逐笔描红（轨迹起止点与路径覆盖度验证）
+     * 阶段二：隐藏引导路线，独立书写完整汉字
+     */
+    const Level5Controller = (() => {
+      let chars = [];
+      let currentIndex = 0;
+      let stage = 1; // 1 = 跟随系统描红, 2 = 独立书写
+      let currentStrokeIdx = 0;
+      let userStrokesStage2 = [];
+      let activePoints = [];
+      let isDrawing = false;
+      let canvas = null;
+      let ctx = null;
+      let demoTimer = null;
+
+      function mount(container) {
+        chars = [...GAME_DATA.characters];
+        currentIndex = 0;
+        if (ProgressManager.getState().levels[5].status === 'not_started') {
+          ProgressManager.updateLevel(5, { status: 'in_progress' });
+        }
+
+        PauseManager.registerHooks(
+          () => {
+            isDrawing = false;
+            activePoints = [];
+            redrawCanvas();
+          },
+          () => redrawCanvas()
+        );
+
+        setupCharacter(container);
+      }
+
+      function setupCharacter(container) {
+        stage = 1;
+        currentStrokeIdx = 0;
+        userStrokesStage2 = [];
+        activePoints = [];
+        isDrawing = false;
+        if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+
+        const item = chars[currentIndex];
+        document.getElementById('level-step-pill').textContent = `第 ${currentIndex + 1} / 5 字`;
+
+        container.innerHTML = `
+          <div class="w-full h-full max-w-6xl flex flex-col justify-between items-center py-1 gap-2">
+            <!-- 顶部提示栏 -->
+            <div class="w-full flex items-center justify-center gap-3">
+              <div class="w-11 h-11 shrink-0">${ArtFactory.getMascotSVG('blue', 'happy')}</div>
+              <div id="l5-feedback" class="flex-1 bg-white/95 border-3 border-amber-500 rounded-2xl px-4 py-1.5 text-center font-extrabold text-stone-800 text-sm sm:text-base shadow">
+                第一阶段：跟着红色笔顺，一笔一笔描出「<span class="text-orange-600 text-lg">${item.char}</span>」字！
+              </div>
+              <div class="w-11 h-11 shrink-0">${ArtFactory.getMascotSVG('yellow', 'wink')}</div>
+            </div>
+
+            <!-- 中央书法工作区：左侧笔顺提示卡 + 中央田字格画布 + 右侧工具按钮 -->
+            <div class="w-full flex-1 flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-6 my-auto overflow-hidden">
+              <!-- 左侧：当前汉字信息与笔顺进度 -->
+              <div class="lab-panel p-3 sm:p-4 flex md:flex-col items-center justify-between gap-2 w-full md:w-56 shrink-0">
+                <div class="flex items-center gap-3 md:flex-col md:text-center">
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-2 border-amber-400 flex items-center justify-center font-kaiti text-4xl sm:text-5xl font-black text-stone-900">
+                    ${item.char}
+                  </div>
+                  <div>
+                    <div class="font-black text-amber-900 text-base sm:text-lg">${item.char}（${item.pinyin}）</div>
+                    <div id="l5-stage-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-xs font-extrabold mt-0.5">
+                      阶段一：跟随描红
+                    </div>
+                  </div>
+                </div>
+
+                <div class="w-full bg-amber-50 border-2 border-amber-200 rounded-xl p-2 text-center">
+                  <div id="l5-stroke-counter" class="font-black text-sm sm:text-base text-rose-600">
+                    第 1 笔 ／ 共 ${item.strokeCount} 笔
+                  </div>
+                  <div id="l5-stroke-name" class="text-xs sm:text-sm font-bold text-stone-700 mt-0.5">
+                    当前笔画：${item.strokes[0].name}
+                  </div>
+                </div>
+
+                <button id="btn-l5-demo" type="button" class="btn-3d btn-blue w-full py-2 text-xs sm:text-sm">
+                  <span>✨ 演示当前笔画</span>
+                </button>
+              </div>
+
+              <!-- 中央：自适应响应式田字格 Canvas -->
+              <div id="l5-canvas-wrapper" class="relative flex items-center justify-center aspect-square h-[260px] sm:h-[340px] lg:h-[380px] max-w-full bg-[#fffdf7] rounded-3xl border-4 border-amber-700 shadow-2xl p-2">
+                <canvas id="l5-canvas" class="w-full h-full rounded-2xl touch-none cursor-crosshair"></canvas>
+              </div>
+
+              <!-- 右侧：操作按钮列 -->
+              <div class="flex md:flex-col items-center justify-center gap-2.5 sm:gap-3 w-full md:w-48 shrink-0">
+                <button id="btn-l5-clear-stroke" type="button" class="btn-3d btn-cream w-full py-2.5 text-sm sm:text-base">
+                  <span>清除当前笔画</span>
+                </button>
+                <button id="btn-l5-restart-char" type="button" class="btn-3d btn-cream w-full py-2.5 text-sm sm:text-base">
+                  <span>重新练习本字</span>
+                </button>
+                <button id="btn-l5-finish-free" type="button" class="hidden btn-3d btn-green w-full py-3 text-base sm:text-lg">
+                  <span>✔ 完成独立书写</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        initCanvas(container, item);
+        bindLevel5Buttons(container, item);
+        AudioManager.speakMandarin(`请跟着笔顺描红，写一写“${item.char}”字。`);
+      }
+
+      function initCanvas(container, item) {
+        canvas = document.getElementById('l5-canvas');
+        ctx = canvas.getContext('2d');
+
+        const resize = () => {
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(240, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+          redrawCanvas();
+        };
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        // 统一处理鼠标与触控书写轨迹
+        const getNormPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 1000;
+          const ny = ((e.clientY - rect.top) / rect.height) * 1000;
+          return [Math.max(0, Math.min(1000, nx)), Math.max(0, Math.min(1000, ny))];
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (PauseManager.isGamePaused()) return;
+          e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
+          isDrawing = true;
+          activePoints = [getNormPos(e)];
+          AudioManager.playBrush();
+          redrawCanvas();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!isDrawing || PauseManager.isGamePaused()) return;
+          e.preventDefault();
+          activePoints.push(getNormPos(e));
+          redrawCanvas();
+        });
+
+        const endStroke = (e) => {
+          if (!isDrawing) return;
+          isDrawing = false;
+          if (PauseManager.isGamePaused()) {
+            activePoints = [];
+            redrawCanvas();
+            return;
+          }
+
+          if (stage === 1) {
+            validateGuidedStroke(container, item, activePoints);
+          } else {
+            if (activePoints.length >= 2) {
+              userStrokesStage2.push([...activePoints]);
+            }
+            activePoints = [];
+            redrawCanvas();
+          }
+        };
+
+        canvas.addEventListener('pointerup', endStroke);
+        canvas.addEventListener('pointercancel', endStroke);
+      }
+
+      /**
+       * 绘制标准田字格 + 描红字底 + 已完成笔画 + 当前提示笔画 + 用户实时笔迹
+       */
+      function redrawCanvas(demoProgress = null) {
+        if (!canvas || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const scale = w / 1000;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 米黄宣纸底色
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. 田字格红色边框与虚线十字/对角线
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(2, 5 * scale);
+        ctx.strokeRect(4 * scale, 4 * scale, w - 8 * scale, h - 8 * scale);
+
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = Math.max(1.5, 3 * scale);
+        ctx.setLineDash([12 * scale, 10 * scale]);
+
+        // 横中线与竖中线
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.moveTo(w / 2, 0);
+        ctx.lineTo(w / 2, h);
+        // 两条对角线
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w, h);
+        ctx.moveTo(w, 0);
+        ctx.lineTo(0, h);
+        ctx.stroke();
+        ctx.restore();
+
+        const item = chars[currentIndex];
+        if (!item) return;
+
+        if (stage === 1) {
+          // 阶段一：跟随系统笔顺描红
+          item.strokes.forEach((st, idx) => {
+            if (idx < currentStrokeIdx) {
+              // 已完成笔画（深墨绿）
+              drawStrokePolyline(st.points, '#047857', 42 * scale, false);
+            } else if (idx > currentStrokeIdx) {
+              // 尚未完成笔画（淡灰色底字）
+              drawStrokePolyline(st.points, '#e7e5e4', 42 * scale, false);
+            }
+          });
+
+          // 当前需要书写的笔画（醒目珊瑚红 + 起点指示圆圈）
+          const targetStroke = item.strokes[currentStrokeIdx];
+          if (targetStroke) {
+            drawStrokePolyline(targetStroke.points, 'rgba(239, 68, 68, 0.28)', 48 * scale, false);
+            drawStrokePolyline(targetStroke.points, '#ef4444', 10 * scale, true);
+
+            // 起点醒目圆点与方向箭头
+            const [sx, sy] = targetStroke.points[0];
+            ctx.save();
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(sx * scale, sy * scale, 22 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${Math.round(20 * scale)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('起', sx * scale, sy * scale);
+            ctx.restore();
+
+            // 如果正在播放笔画演示动画
+            if (demoProgress !== null) {
+              drawAnimatedDemoBrush(targetStroke.points, demoProgress, scale);
+            }
+          }
+        } else {
+          // 阶段二：独立书写（隐藏全部引导线，绘制学生自主书写的毛笔笔迹）
+          userStrokesStage2.forEach(pts => {
+            drawStrokePolyline(pts, '#1e293b', 36 * scale, false);
+          });
+        }
+
+        // 绘制当前手指/鼠标正在书写的笔迹
+        if (activePoints.length > 0) {
+          drawStrokePolyline(activePoints, stage === 1 ? '#1d4ed8' : '#1e293b', 36 * scale, false);
+        }
+      }
+
+      function drawStrokePolyline(points, color, lineWidth, dashed) {
+        if (!points || points.length === 0) return;
+        const scale = canvas.width / 1000;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (dashed) ctx.setLineDash([16 * scale, 14 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(points[0][0] * scale, points[0][1] * scale);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i][0] * scale, points[i][1] * scale);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAnimatedDemoBrush(points, progress, scale) {
+        // 按比例截取前 progress 长度的路径绘制金色演示笔迹
+        const sampled = samplePolyline(points, 40);
+        const count = Math.max(2, Math.floor(sampled.length * progress));
+        const sub = sampled.slice(0, count);
+        drawStrokePolyline(sub, '#f59e0b', 34 * scale, false);
+        const tip = sub[sub.length - 1];
+        ctx.save();
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(tip[0] * scale, tip[1] * scale, 20 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function samplePolyline(points, numSamples) {
+        if (points.length === 1) return [points[0]];
+        let totalLen = 0;
+        const segLens = [];
+        for (let i = 1; i < points.length; i++) {
+          const d = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+          segLens.push(d);
+          totalLen += d;
+        }
+        if (totalLen === 0) return [points[0]];
+
+        const res = [];
+        for (let s = 0; s <= numSamples; s++) {
+          const targetDist = (s / numSamples) * totalLen;
+          let acc = 0;
+          for (let i = 0; i < segLens.length; i++) {
+            if (acc + segLens[i] >= targetDist || i === segLens.length - 1) {
+              const t = segLens[i] === 0 ? 0 : (targetDist - acc) / segLens[i];
+              const x = points[i][0] + (points[i + 1][0] - points[i][0]) * t;
+              const y = points[i][1] + (points[i + 1][1] - points[i][1]) * t;
+              res.push([x, y]);
+              break;
+            }
+            acc += segLens[i];
+          }
+        }
+        return res;
+      }
+
+      /**
+       * 真实描红轨迹算法验证：检查起点接近度、终点接近度及路径沿线覆盖率
+       */
+      function validateGuidedStroke(container, item, userPts) {
+        const fb = document.getElementById('l5-feedback');
+        const targetStroke = item.strokes[currentStrokeIdx];
+
+        if (!userPts || userPts.length < 3) {
+          activePoints = [];
+          redrawCanvas();
+          fb.textContent = '笔画太短啦，请从红色「起」字圆点沿着虚线画到终点！';
+          return;
+        }
+
+        const targetSamples = samplePolyline(targetStroke.points, 20);
+        const startTarget = targetSamples[0];
+        const endTarget = targetSamples[targetSamples.length - 1];
+        const userStart = userPts[0];
+        const userEnd = userPts[userPts.length - 1];
+
+        const startDist = Math.hypot(userStart[0] - startTarget[0], userStart[1] - startTarget[1]);
+        const endDist = Math.hypot(userEnd[0] - endTarget[0], userEnd[1] - endTarget[1]);
+
+        // 计算目标路径上的采样点被用户轨迹覆盖的比例
+        let covered = 0;
+        const tolerance = 145; // 适合小学儿童触控描红的友好容差
+        targetSamples.forEach(tp => {
+          const hit = userPts.some(up => Math.hypot(up[0] - tp[0], up[1] - tp[1]) <= tolerance);
+          if (hit) covered++;
+        });
+        const coverageRatio = covered / targetSamples.length;
+
+        activePoints = [];
+
+        if (startDist <= 170 && endDist <= 185 && coverageRatio >= 0.65) {
+          // 当前笔画描红成功！
+          AudioManager.playTone(660, 0.12, 'triangle', 0.25, 0);
+          currentStrokeIdx++;
+
+          if (currentStrokeIdx < item.strokes.length) {
+            updateStrokeMeta(item);
+            fb.textContent = `很好！请继续写第 ${currentStrokeIdx + 1} 笔（${item.strokes[currentStrokeIdx].name}）！`;
+            redrawCanvas();
+          } else {
+            // 完成该字全部笔顺描红，进入阶段二：独立书写！
+            AudioManager.playSuccess();
+            const p5 = ProgressManager.getState().levels[5];
+            const tracedSet = new Set(p5.tracedChars || []);
+            tracedSet.add(item.char);
+            ProgressManager.updateLevel(5, { tracedChars: Array.from(tracedSet) });
+
+            enterStage2Independent(item);
+          }
+        } else {
+          AudioManager.playError();
+          fb.textContent = `方向或位置偏了一点哦，请从「起」字出发沿着红色路线描写「${targetStroke.name}」！`;
+          redrawCanvas();
+        }
+      }
+
+      function updateStrokeMeta(item) {
+        const counter = document.getElementById('l5-stroke-counter');
+        const nameEl = document.getElementById('l5-stroke-name');
+        if (counter) counter.textContent = `第 ${currentStrokeIdx + 1} 笔 ／ 共 ${item.strokeCount} 笔`;
+        if (nameEl && item.strokes[currentStrokeIdx]) {
+          nameEl.textContent = `当前笔画：${item.strokes[currentStrokeIdx].name}`;
+        }
+      }
+
+      function enterStage2Independent(item) {
+        stage = 2;
+        userStrokesStage2 = [];
+        activePoints = [];
+
+        const fb = document.getElementById('l5-feedback');
+        const badge = document.getElementById('l5-stage-badge');
+        const counter = document.getElementById('l5-stroke-counter');
+        const nameEl = document.getElementById('l5-stroke-name');
+        const finishBtn = document.getElementById('btn-l5-finish-free');
+        const demoBtn = document.getElementById('btn-l5-demo');
+
+        if (badge) {
+          badge.textContent = '阶段二：独立书写';
+          badge.className = 'inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold mt-0.5';
+        }
+        if (counter) counter.textContent = '自由独立书写';
+        if (nameEl) nameEl.textContent = `请凭记忆写出「${item.char}」`;
+        if (finishBtn) finishBtn.classList.remove('hidden');
+        if (demoBtn) demoBtn.classList.add('hidden');
+
+        fb.textContent = `描红完成！现在进入第二阶段：请自己在田字格中独立写出「${item.char}」字！`;
+        AudioManager.speakMandarin(`太棒了！现在请你自己独立写出“${item.char}”字。`);
+        redrawCanvas();
+      }
+
+      function bindLevel5Buttons(container, item) {
+        document.getElementById('btn-l5-demo').addEventListener('click', () => {
+          if (PauseManager.isGamePaused() || stage !== 1) return;
+          AudioManager.playClick();
+          if (demoTimer) clearInterval(demoTimer);
+          let p = 0;
+          demoTimer = setInterval(() => {
+            if (!canvas || !document.body.contains(canvas)) {
+              clearInterval(demoTimer);
+              demoTimer = null;
+              return;
+            }
+            if (PauseManager.isGamePaused()) return;
+            p += 0.08;
+            if (p >= 1) {
+              clearInterval(demoTimer);
+              demoTimer = null;
+              redrawCanvas(null);
+            } else {
+              redrawCanvas(p);
+            }
+          }, 40);
+        });
+
+        document.getElementById('btn-l5-clear-stroke').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          activePoints = [];
+          if (stage === 2 && userStrokesStage2.length > 0) {
+            userStrokesStage2.pop();
+          }
+          redrawCanvas();
+        });
+
+        document.getElementById('btn-l5-restart-char').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          AudioManager.playClick();
+          setupCharacter(container);
+        });
+
+        document.getElementById('btn-l5-finish-free').addEventListener('click', () => {
+          if (PauseManager.isGamePaused()) return;
+          const fb = document.getElementById('l5-feedback');
+          if (userStrokesStage2.length < 2) {
+            AudioManager.playError();
+            fb.textContent = `请先在田字格里写出完整的「${item.char}」字再提交哦！`;
+            return;
+          }
+
+          AudioManager.playSuccess();
+          fb.textContent = '写得真棒！';
+          AudioManager.speakMandarin('写得真棒！');
+
+          const p5 = ProgressManager.getState().levels[5];
+          const writtenSet = new Set(p5.writtenChars || []);
+          writtenSet.add(item.char);
+          const isLast = currentIndex === chars.length - 1;
+
+          ProgressManager.updateLevel(5, {
+            status: isLast ? 'completed' : 'in_progress',
+            writtenChars: Array.from(writtenSet)
+          });
+
+          PauseManager.schedule(() => {
+            if (!isLast) {
+              currentIndex++;
+              setupCharacter(container);
+            } else {
+              AppRouter.showLevelComplete(5, '你完成了全部五个颜色汉字的笔顺描红与独立书写！');
+            }
+          }, 1050);
+        });
+      }
+
+      return { mount };
+    })();
+
+    /**
+     * 模块十一：页面导航与总控路由 (AppRouter)
+     * 管理开始界面、主页面、五关自由切换、设置/说明弹窗、关卡完成弹窗与最终庆祝彩带
+     */
+    const AppRouter = (() => {
+      let activeLevelId = null;
+
+      const screens = {
+        landing: document.getElementById('screen-landing'),
+        main: document.getElementById('screen-main'),
+        level: document.getElementById('screen-level')
+      };
+
+      function init() {
+        // 渲染开始界面与主页面的小蓝、小黄角色
+        document.getElementById('landing-mascot-blue').innerHTML = ArtFactory.getMascotSVG('blue', 'happy');
+        document.getElementById('landing-mascot-yellow').innerHTML = ArtFactory.getMascotSVG('yellow', 'wink');
+        document.getElementById('main-mascot-blue').innerHTML = ArtFactory.getMascotSVG('blue', 'happy');
+        document.getElementById('main-mascot-yellow').innerHTML = ArtFactory.getMascotSVG('yellow', 'wink');
+        document.getElementById('complete-mascot-blue').innerHTML = ArtFactory.getMascotSVG('blue', 'happy');
+        document.getElementById('complete-mascot-yellow').innerHTML = ArtFactory.getMascotSVG('yellow', 'wink');
+        document.getElementById('finale-mascot-blue').innerHTML = ArtFactory.getMascotSVG('blue', 'happy');
+        document.getElementById('finale-mascot-yellow').innerHTML = ArtFactory.getMascotSVG('yellow', 'wink');
+
+        PauseManager.init();
+        bindGlobalModals();
+        bindNavigation();
+        refreshProgressBadges();
+      }
+
+      function switchScreen(name) {
+        Object.keys(screens).forEach(k => {
+          screens[k].classList.toggle('hidden', k !== name);
+        });
+      }
+
+      function refreshProgressBadges() {
+        const done = ProgressManager.getCompletedCount();
+        document.getElementById('landing-progress-pill').textContent = `已完成关卡：${done} / 5`;
+        document.getElementById('main-completed-count').textContent = String(done);
+
+        const finaleBtn = document.getElementById('btn-grand-celebration');
+        if (finaleBtn) {
+          finaleBtn.classList.toggle('hidden', done < 5);
+        }
+      }
+
+      function showLandingPage() {
+        activeLevelId = null;
+        PauseManager.clearTimers();
+        PauseManager.registerHooks(null, null);
+        AudioManager.stopSpeech();
+        refreshProgressBadges();
+        switchScreen('landing');
+      }
+
+      function showMainPage() {
+        activeLevelId = null;
+        PauseManager.clearTimers();
+        PauseManager.registerHooks(null, null);
+        AudioManager.stopSpeech();
+        refreshProgressBadges();
+        renderMainLevelCards();
+        switchScreen('main');
+      }
+
+      function renderMainLevelCards() {
+        const container = document.getElementById('level-cards-container');
+        const state = ProgressManager.getState();
+
+        const levelIcons = {
+          1: `<svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64"><polygon points="8,32 32,10 56,32" fill="#f97316" stroke="#fff" stroke-width="2.5"/><rect x="16" y="30" width="32" height="26" rx="4" fill="#fef3c7" stroke="#fff" stroke-width="2.5"/><rect x="27" y="40" width="10" height="16" rx="2" fill="#d97706"/></svg>`,
+          2: `<svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64"><rect x="10" y="14" width="20" height="36" rx="5" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/><rect x="34" y="14" width="20" height="36" rx="5" fill="#facc15" stroke="#fff" stroke-width="2.5"/></svg>`,
+          3: `<svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64"><path d="M12 24v16h10l14 12V12L22 24H12z" fill="#60a5fa" stroke="#fff" stroke-width="2.5"/><path d="M44 20c5 5 5 19 0 24M50 14c8 8 8 28 0 36" stroke="#fde047" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+          4: `<svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64"><rect x="24" y="10" width="16" height="28" rx="8" fill="#fb7185" stroke="#fff" stroke-width="2.5"/><path d="M16 30c0 9 7 16 16 16s16-7 16-16M32 46v10M22 56h20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+          5: `<svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/><line x1="32" y1="12" x2="32" y2="52" stroke="#fca5a5" stroke-dasharray="3 3"/><line x1="12" y1="32" x2="52" y2="32" stroke="#fca5a5" stroke-dasharray="3 3"/><path d="M22 44 L44 20 L48 24 L26 48 Z" fill="#b45309"/></svg>`
+        };
+
+        container.innerHTML = GAME_DATA.levels.map(lvl => {
+          const lvState = state.levels[lvl.id];
+          const status = lvState.status;
+
+          let statusText = '尚未完成';
+          let statusClass = 'bg-stone-200 text-stone-700 border-stone-400';
+          let statusSymbol = '○';
+          if (status === 'completed') {
+            statusText = '已完成';
+            statusClass = 'bg-emerald-500 text-white border-emerald-200';
+            statusSymbol = '✔';
+          } else if (status === 'in_progress') {
+            statusText = '进行中';
+            statusClass = 'bg-amber-400 text-amber-950 border-amber-100';
+            statusSymbol = '▶';
+          }
+
+          return `
+            <div data-enter-level="${lvl.id}" class="lab-panel flex flex-col justify-between overflow-hidden cursor-pointer transition-transform hover:-translate-y-1.5 hover:shadow-2xl">
+              <!-- 关卡顶部彩色横幅 -->
+              <div class="bg-gradient-to-r ${lvl.headerBg} px-3 py-2.5 text-center text-white border-b-3 border-amber-200">
+                <div class="text-xs font-extrabold opacity-95">${lvl.levelLabel}</div>
+                <div class="font-title text-lg sm:text-xl leading-tight">${lvl.shortTitle}</div>
+              </div>
+
+              <!-- 中央图标与学习目标 -->
+              <div class="p-3 flex-1 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-100/80 border-2 border-amber-300 flex items-center justify-center mb-2 shadow-inner">
+                  ${levelIcons[lvl.id]}
+                </div>
+                <p class="text-stone-700 font-bold text-xs sm:text-sm leading-snug mb-2">
+                  ${lvl.goal}
+                </p>
+                <span class="px-3 py-0.5 rounded-full border-2 text-xs font-black ${statusClass}">
+                  ${statusSymbol} ${statusText}
+                </span>
+              </div>
+
+              <!-- 底部自由进入按钮 -->
+              <div class="px-3 pb-3">
+                <button type="button" class="btn-3d btn-orange w-full py-2 text-sm sm:text-base">
+                  <span>${status === 'completed' ? '再次练习' : '进入关卡'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-enter-level]').forEach(card => {
+          card.addEventListener('click', () => {
+            AudioManager.playClick();
+            const id = Number(card.dataset.enterLevel);
+            startLevel(id);
+          });
+        });
+      }
+
+      function startLevel(levelId) {
+        activeLevelId = levelId;
+        PauseManager.clearTimers();
+        PauseManager.registerHooks(null, null);
+        const meta = GAME_DATA.levels.find(l => l.id === levelId);
+        document.getElementById('level-header-title').textContent = meta.title;
+        switchScreen('level');
+
+        const workspace = document.getElementById('level-workspace');
+        workspace.innerHTML = '';
+
+        switch (levelId) {
+          case 1: Level1Controller.mount(workspace); break;
+          case 2: Level2Controller.mount(workspace); break;
+          case 3: Level3Controller.mount(workspace); break;
+          case 4: Level4Controller.mount(workspace); break;
+          case 5: Level5Controller.mount(workspace); break;
+        }
+      }
+
+      function showLevelComplete(levelId, summaryText) {
+        AudioManager.playFanfare();
+        refreshProgressBadges();
+
+        const meta = GAME_DATA.levels.find(l => l.id === levelId);
+        document.getElementById('complete-level-title').textContent = meta.title;
+        document.getElementById('complete-badge-name').textContent = `「${meta.badge}」`;
+        document.getElementById('complete-summary-text').textContent = summaryText;
+
+        const nextBtn = document.getElementById('btn-complete-next');
+        if (levelId < 5) {
+          nextBtn.innerHTML = '<span>下一关 ➔</span>';
+        } else {
+          nextBtn.innerHTML = '<span>查看冒险总结 🏆</span>';
+        }
+
+        const modal = document.getElementById('modal-level-complete');
+        modal.classList.remove('hidden');
+
+        nextBtn.onclick = () => {
+          AudioManager.playClick();
+          modal.classList.add('hidden');
+          if (levelId < 5) {
+            startLevel(levelId + 1);
+          } else if (ProgressManager.getCompletedCount() === 5) {
+            showGrandFinale();
+          } else {
+            showMainPage();
+          }
+        };
+
+        document.getElementById('btn-complete-retry').onclick = () => {
+          AudioManager.playClick();
+          modal.classList.add('hidden');
+          startLevel(levelId);
+        };
+
+        document.getElementById('btn-complete-home').onclick = () => {
+          AudioManager.playClick();
+          modal.classList.add('hidden');
+          if (ProgressManager.getCompletedCount() === 5 && !ProgressManager.getState().finaleShown) {
+            showGrandFinale();
+          } else {
+            showMainPage();
+          }
+        };
+      }
+
+      function showGrandFinale() {
+        ProgressManager.getState().finaleShown = true;
+        ProgressManager.save();
+        AudioManager.playFanfare();
+        AudioManager.speakMandarin('太棒了！你完成了颜色大冒险！');
+
+        const modal = document.getElementById('modal-grand-finale');
+        const confettiBox = document.getElementById('confetti-container');
+        confettiBox.innerHTML = '';
+
+        const colors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#ec4899'];
+        for (let i = 0; i < 55; i++) {
+          const piece = document.createElement('div');
+          const c = colors[i % colors.length];
+          const left = Math.random() * 100;
+          const delay = Math.random() * 1.8;
+          const dur = 2.4 + Math.random() * 1.8;
+          piece.style.cssText = `
+            position: absolute;
+            top: -20px;
+            left: ${left}%;
+            width: ${8 + Math.random() * 8}px;
+            height: ${12 + Math.random() * 10}px;
+            background: ${c};
+            border-radius: 3px;
+            animation: confettiFall ${dur}s linear ${delay}s infinite;
+          `;
+          confettiBox.appendChild(piece);
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      function bindNavigation() {
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+          AudioManager.playClick();
+          AudioManager.startBgm();
+          showMainPage();
+        });
+
+        document.getElementById('btn-main-to-landing').addEventListener('click', () => {
+          AudioManager.playClick();
+          showLandingPage();
+        });
+
+        document.getElementById('btn-grand-celebration').addEventListener('click', () => {
+          AudioManager.playClick();
+          showGrandFinale();
+        });
+
+        document.getElementById('btn-finale-home').addEventListener('click', () => {
+          AudioManager.playClick();
+          document.getElementById('modal-grand-finale').classList.add('hidden');
+          showMainPage();
+        });
+
+        document.getElementById('btn-finale-close').addEventListener('click', () => {
+          AudioManager.playClick();
+          document.getElementById('modal-grand-finale').classList.add('hidden');
+        });
+      }
+
+      function bindGlobalModals() {
+        // 游戏说明弹窗
+        const instModal = document.getElementById('modal-instructions');
+        const openInst = () => { AudioManager.playClick(); instModal.classList.remove('hidden'); };
+        const closeInst = () => { AudioManager.playClick(); instModal.classList.add('hidden'); };
+
+        document.getElementById('btn-open-instructions').addEventListener('click', openInst);
+        document.getElementById('btn-main-instructions').addEventListener('click', openInst);
+        document.getElementById('btn-close-instructions').addEventListener('click', closeInst);
+        document.getElementById('btn-ok-instructions').addEventListener('click', closeInst);
+
+        // 游戏设置弹窗
+        const setModal = document.getElementById('modal-settings');
+        const bgmSlider = document.getElementById('slider-bgm-vol');
+        const sfxSlider = document.getElementById('slider-sfx-vol');
+        const bgmLabel = document.getElementById('label-bgm-vol');
+        const sfxLabel = document.getElementById('label-sfx-vol');
+        const voiceBtn = document.getElementById('btn-toggle-voice');
+
+        const syncSettingsUI = () => {
+          const s = ProgressManager.getState().settings;
+          bgmSlider.value = s.bgmVolume;
+          sfxSlider.value = s.sfxVolume;
+          bgmLabel.textContent = `${s.bgmVolume}%`;
+          sfxLabel.textContent = `${s.sfxVolume}%`;
+          voiceBtn.textContent = s.voiceEnabled ? '已开启' : '已关闭';
+          voiceBtn.className = s.voiceEnabled ? 'btn-3d btn-green px-4 py-1.5 text-sm' : 'btn-3d btn-cream px-4 py-1.5 text-sm';
+        };
+
+        const openSet = () => {
+          AudioManager.playClick();
+          syncSettingsUI();
+          document.getElementById('reset-progress-step1').classList.remove('hidden');
+          document.getElementById('reset-progress-step2').classList.add('hidden');
+          setModal.classList.remove('hidden');
+        };
+
+        document.getElementById('btn-open-settings').addEventListener('click', openSet);
+        document.getElementById('btn-main-settings').addEventListener('click', openSet);
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+          AudioManager.playClick();
+          setModal.classList.add('hidden');
+        });
+
+        bgmSlider.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          bgmLabel.textContent = `${val}%`;
+          ProgressManager.updateSettings({ bgmVolume: val });
+        });
+
+        sfxSlider.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          sfxLabel.textContent = `${val}%`;
+          ProgressManager.updateSettings({ sfxVolume: val });
+        });
+
+        voiceBtn.addEventListener('click', () => {
+          const cur = ProgressManager.getState().settings.voiceEnabled;
+          ProgressManager.updateSettings({ voiceEnabled: !cur });
+          syncSettingsUI();
+          AudioManager.playClick();
+        });
+
+        // 重置学习进度两步确认
+        document.getElementById('btn-ask-reset').addEventListener('click', () => {
+          AudioManager.playClick();
+          document.getElementById('reset-progress-step1').classList.add('hidden');
+          document.getElementById('reset-progress-step2').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+          AudioManager.playClick();
+          document.getElementById('reset-progress-step2').classList.add('hidden');
+          document.getElementById('reset-progress-step1').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          AudioManager.playClick();
+          ProgressManager.resetAll();
+          document.getElementById('reset-progress-step2').classList.add('hidden');
+          document.getElementById('reset-progress-step1').classList.remove('hidden');
+          refreshProgressBadges();
+          if (!screens.main.classList.contains('hidden')) {
+            renderMainLevelCards();
+          }
+          setModal.classList.add('hidden');
+        });
+      }
+
+      return { init, showLandingPage, showMainPage, startLevel, showLevelComplete };
+    })();
+
+    // 页面加载完成后启动游戏
+    window.addEventListener('DOMContentLoaded', () => {
+      AppRouter.init();
+    });
+  </script>
+</body>
+</html>
