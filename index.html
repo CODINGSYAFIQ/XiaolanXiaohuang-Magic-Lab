@@ -382,6 +382,37 @@
       }
     }
 
+    /* 强制断点兜底：覆盖浏览器缩放、Tailwind 断点与动态视口差异 */
+    @media screen and (max-width: 900px) {
+      #level-cards-container {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-auto-flow: row !important;
+        grid-auto-rows: max-content !important;
+        align-content: start !important;
+        justify-content: stretch !important;
+      }
+      #level-cards-container > div[data-enter-level] {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 190px !important;
+        max-height: none !important;
+        align-self: start !important;
+      }
+      #level-cards-container > div[data-enter-level] > div:nth-child(2) {
+        flex: 0 0 auto !important;
+        min-height: 0 !important;
+      }
+    }
+
+    @media screen and (min-width: 901px) and (max-width: 1100px) {
+      #level-cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-auto-rows: minmax(210px, max-content) !important;
+        align-content: start !important;
+      }
+    }
+
     /* 极窄手机：进一步压缩顶部栏，避免按钮与进度互相挤压 */
     @media (max-width: 380px) {
       #screen-main > header > button span {
@@ -3505,5 +3536,51 @@
       AppRouter.init();
     });
   </script>
+ 
+  <script>
+    // 响应式布局兜底：以实际视口宽度直接设置关卡网格，避免移动浏览器断点异常
+    (function () {
+      function applyLevelGridLayout() {
+        const container = document.getElementById('level-cards-container');
+        if (!container) return;
+        const width = document.documentElement.clientWidth || window.innerWidth;
+        const cards = container.querySelectorAll('[data-enter-level]');
+        if (width <= 900) {
+          container.style.setProperty('display', 'grid', 'important');
+          container.style.setProperty('grid-template-columns', 'minmax(0, 1fr)', 'important');
+          container.style.setProperty('grid-auto-rows', 'max-content', 'important');
+          container.style.setProperty('align-content', 'start', 'important');
+          container.style.setProperty('grid-auto-flow', 'row', 'important');
+          cards.forEach(card => {
+            card.style.setProperty('grid-column', '1 / -1', 'important');
+            card.style.setProperty('width', '100%', 'important');
+            card.style.setProperty('height', 'auto', 'important');
+            card.style.setProperty('min-height', '190px', 'important');
+            card.style.setProperty('max-height', 'none', 'important');
+          });
+        } else {
+          container.style.removeProperty('display');
+          container.style.removeProperty('grid-template-columns');
+          container.style.removeProperty('grid-auto-rows');
+          container.style.removeProperty('align-content');
+          container.style.removeProperty('grid-auto-flow');
+          cards.forEach(card => {
+            ['grid-column','width','height','min-height','max-height'].forEach(prop => card.style.removeProperty(prop));
+          });
+        }
+      }
+      window.addEventListener('DOMContentLoaded', applyLevelGridLayout);
+      window.addEventListener('resize', applyLevelGridLayout, { passive: true });
+      window.addEventListener('orientationchange', applyLevelGridLayout, { passive: true });
+      const observer = new MutationObserver(applyLevelGridLayout);
+      window.addEventListener('DOMContentLoaded', function () {
+        const container = document.getElementById('level-cards-container');
+        if (container) observer.observe(container, { childList: true });
+        applyLevelGridLayout();
+      });
+      applyLevelGridLayout();
+    })();
+  </script>
+
 </body>
 </html>
