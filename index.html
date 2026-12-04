@@ -242,6 +242,162 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    
+    /* ==================== 响应式修复：手机 / 平板 / 桌面 ==================== */
+    /* 使用动态视口高度，避免手机浏览器地址栏造成页面高度计算错误 */
+    #app-root {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    #screen-main,
+    #screen-level {
+      min-height: 0;
+    }
+
+    #level-cards-container {
+      min-height: 0;
+      align-content: stretch;
+    }
+
+    /* 平板：两栏卡片，避免横向挤压 */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #level-cards-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        align-content: start;
+        grid-auto-rows: minmax(210px, auto);
+      }
+
+      #level-cards-container > [data-enter-level] {
+        min-height: 210px;
+      }
+    }
+
+    /* 手机：单栏卡片，内容自然撑开，卡片区独立纵向滚动 */
+    @media (max-width: 767px) {
+      #screen-main {
+        justify-content: flex-start !important;
+        gap: 0.45rem;
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      }
+
+      #screen-main > header {
+        flex: 0 0 auto;
+        gap: 0.35rem;
+      }
+
+      #screen-main > header > button {
+        padding: 0.4rem 0.55rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+
+      #screen-main > header .wood-board {
+        padding: 0.35rem 0.8rem;
+        border-width: 2px;
+        border-radius: 14px;
+      }
+
+      #screen-main > header h2 {
+        font-size: 1.15rem;
+      }
+
+      #main-progress-badge {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.68rem;
+        white-space: nowrap;
+      }
+
+      #screen-main > div:nth-of-type(1) {
+        flex: 0 0 auto;
+        gap: 0.35rem;
+        margin: 0;
+      }
+
+      #screen-main > div:nth-of-type(1) > div:nth-child(2) {
+        padding: 0.4rem 0.55rem;
+        font-size: 0.7rem;
+        line-height: 1.45;
+      }
+
+      #level-cards-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-auto-rows: auto;
+        align-content: start;
+        justify-items: stretch;
+        gap: 0.75rem;
+        flex: 1 1 0%;
+        min-height: 0;
+        width: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        padding: 0.35rem 0.2rem 0.8rem;
+        margin: 0;
+      }
+
+      #level-cards-container > [data-enter-level] {
+        width: 100%;
+        min-width: 0;
+        min-height: 185px;
+        height: auto;
+        border-radius: 20px;
+      }
+
+      #level-cards-container > [data-enter-level] > div:nth-child(2) {
+        padding: 0.65rem 0.8rem;
+        gap: 0.35rem;
+      }
+
+      #level-cards-container > [data-enter-level] > div:nth-child(2) p {
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      #level-cards-container > [data-enter-level] > div:last-child {
+        padding: 0 0.7rem 0.7rem;
+      }
+
+      #level-cards-container > [data-enter-level] .btn-3d {
+        min-height: 40px;
+        font-size: 0.9rem;
+      }
+
+      #screen-main > footer {
+        flex: 0 0 auto;
+        justify-content: center;
+        gap: 0.45rem;
+        padding-top: 0.15rem;
+      }
+
+      #screen-main > footer > div:last-child {
+        width: 100%;
+        text-align: center;
+        font-size: 0.68rem;
+      }
+    }
+
+    /* 极窄手机：进一步压缩顶部栏，避免按钮与进度互相挤压 */
+    @media (max-width: 380px) {
+      #screen-main > header > button span {
+        display: none;
+      }
+
+      #screen-main > header .wood-board {
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+      }
+
+      #main-progress-badge {
+        font-size: 0.62rem;
+      }
+    }
+
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none">
