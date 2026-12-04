@@ -819,6 +819,84 @@
       }
     }
 
+
+    /* ==================== 第五关横屏书写画布比例修复 ==================== */
+    @media screen and (orientation: landscape) and (max-height: 700px) {
+      /* 第五关工作区必须保留三栏空间，中央田字格固定为正方形 */
+      #level-workspace:has(#l5-canvas-wrapper) {
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        align-items: stretch !important;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) > div {
+        width: 100%;
+        height: 100% !important;
+        min-height: 0 !important;
+        flex: 1 0 auto !important;
+        justify-content: center !important;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) > div > div:nth-child(2) {
+        width: 100%;
+        min-height: 0 !important;
+        flex: 1 1 auto !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: clamp(0.4rem, 1.5vw, 1.25rem) !important;
+        overflow: visible !important;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) #l5-canvas-wrapper {
+        box-sizing: border-box !important;
+        width: min(72vh, 42vw, 400px) !important;
+        height: min(72vh, 42vw, 400px) !important;
+        min-width: min(72vh, 42vw, 400px) !important;
+        min-height: min(72vh, 42vw, 400px) !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: 1 / 1 !important;
+        flex: 0 0 auto !important;
+        align-self: center !important;
+        padding: 0.45rem !important;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) #l5-canvas {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: 1 / 1 !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: fill;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) > div > div:nth-child(2) > .lab-panel {
+        width: clamp(145px, 18vw, 220px) !important;
+        min-width: 145px !important;
+        flex: 0 1 220px !important;
+        padding: 0.55rem !important;
+      }
+
+      #level-workspace:has(#l5-canvas-wrapper) > div > div:nth-child(2) > div:last-child {
+        width: clamp(135px, 16vw, 190px) !important;
+        min-width: 135px !important;
+        flex: 0 1 190px !important;
+        flex-direction: column !important;
+      }
+    }
+
+    @media screen and (orientation: landscape) and (max-height: 430px) {
+      #level-workspace:has(#l5-canvas-wrapper) #l5-canvas-wrapper {
+        width: min(66vh, 36vw, 270px) !important;
+        height: min(66vh, 36vw, 270px) !important;
+        min-width: min(66vh, 36vw, 270px) !important;
+        min-height: min(66vh, 36vw, 270px) !important;
+      }
+    }
+
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none">
