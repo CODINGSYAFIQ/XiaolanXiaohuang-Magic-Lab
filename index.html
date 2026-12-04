@@ -897,6 +897,27 @@
       }
     }
 
+
+    /* 第五关画布最终兜底：禁止 42vh 高度限制把正方形 Canvas 压成横矩形 */
+    @media screen and (orientation: landscape) and (max-height: 700px) {
+      #level-workspace #l5-canvas-wrapper {
+        box-sizing: border-box !important;
+        aspect-ratio: 1 / 1 !important;
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+      }
+      #level-workspace #l5-canvas {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        max-height: none !important;
+        aspect-ratio: 1 / 1 !important;
+        flex: 0 0 auto !important;
+      }
+    }
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none">
@@ -3257,10 +3278,27 @@
 
         const resize = () => {
           if (!canvas) return;
-          const rect = canvas.getBoundingClientRect();
+          const wrapper = document.getElementById('l5-canvas-wrapper');
+          const wrapperRect = wrapper ? wrapper.getBoundingClientRect() : canvas.getBoundingClientRect();
           const dpr = window.devicePixelRatio || 1;
-          canvas.width = Math.max(240, Math.floor(rect.width * dpr));
-          canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+
+          // 第五关笔顺坐标以 1000×1000 正方形为基准。
+          // 必须让 CSS 显示尺寸与 Canvas 内部像素尺寸保持正方形，
+          // 否则横屏下 max-height 会压扁画布，导致汉字底部被裁切。
+          const wrapperStyle = wrapper ? getComputedStyle(wrapper) : null;
+          const padX = wrapperStyle ? parseFloat(wrapperStyle.paddingLeft) + parseFloat(wrapperStyle.paddingRight) : 0;
+          const padY = wrapperStyle ? parseFloat(wrapperStyle.paddingTop) + parseFloat(wrapperStyle.paddingBottom) : 0;
+          const side = Math.max(180, Math.floor(Math.min(
+            wrapperRect.width - padX,
+            wrapperRect.height - padY
+          )));
+
+          canvas.style.width = side + 'px';
+          canvas.style.height = side + 'px';
+          canvas.style.maxWidth = 'none';
+          canvas.style.maxHeight = 'none';
+          canvas.width = Math.max(240, Math.floor(side * dpr));
+          canvas.height = Math.max(240, Math.floor(side * dpr));
           redrawCanvas();
         };
 
